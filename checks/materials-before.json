@@ -1,0 +1,83 @@
+{
+  "dist": 35972091,
+  "textures": 14622908,
+  "sets": {
+    "brick": {
+      "albedo": 333360,
+      "ao": 187414,
+      "normal": 417618,
+      "roughness": 89270,
+      "surface": 92262
+    },
+    "concrete_wall": {
+      "albedo": 107504,
+      "ao": 174604,
+      "normal": 69250,
+      "roughness": 5504,
+      "surface": 11128
+    },
+    "cracked_road": {
+      "albedo": 206308,
+      "ao": 443124,
+      "normal": 426954,
+      "roughness": 113402,
+      "surface": 69764
+    },
+    "painted_metal": {
+      "albedo": 100604,
+      "ao": 12292,
+      "normal": 158542,
+      "roughness": 90736,
+      "surface": 28798
+    },
+    "plaster_wall": {
+      "albedo": 177434,
+      "ao": 102482,
+      "normal": 363702,
+      "roughness": 6542,
+      "surface": 57364
+    },
+    "rusty_corrugated": {
+      "albedo": 83106,
+      "ao": 25128,
+      "normal": 78030,
+      "roughness": 14862,
+      "surface": 16258
+    },
+    "rusty_shutter": {
+      "albedo": 82544,
+      "ao": 42236,
+      "normal": 175494,
+      "roughness": 42244,
+      "surface": 38384
+    },
+    "sidewalk": {
+      "albedo": 174806,
+      "ao": 237128,
+      "normal": 335632,
+      "roughness": 15292,
+      "surface": 67512
+    },
+    "tiles": {
+      "albedo": 88606,
+      "ao": 29940,
+      "normal": 18952,
+      "roughness": 16232,
+      "surface": 7840
+    },
+    "wet_asphalt": {
+      "albedo": 1694274,
+      "ao": 1138506,
+      "normal": 2174732,
+      "roughness": 1316186,
+      "surface": 550458
+    },
+    "wet_ground": {
+      "albedo": 226322,
+      "ao": 234068,
+      "normal": 607532,
+      "roughness": 139376,
+      "surface": 153294
+    }
+  }
+}

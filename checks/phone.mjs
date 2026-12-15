@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict'
+export default async (p) => {
+  await p.setViewportSize({ width: 390, height: 844 })
+  await p.touchscreen.tap(146, 336)
+  await p.locator('#kit').selectOption('1')
+  await p.locator('#name').fill('Megha')
+  await p.locator('#editor .primary').tap()
+  await p.waitForTimeout(600)
+  await p.locator('#fire').tap()
+  await p.getByText('Swap', { exact: true }).tap()
+  await p.waitForTimeout(530)
+  await p.locator('#fire').tap()
+  assert.match(await p.locator('#ammo').innerText(), /SHOTGUN/)
+  await p.screenshot({ path: 'captures/09-phone.png' })
+  await p.getByLabel('Pause').tap()
+  await p.getByText('Your player').tap()
+  await p.locator('#hair').selectOption('1')
+  await p.locator('#head').selectOption('1')
+  await p.screenshot({ path: 'captures/phone-player.png' })
+  await p.locator('button.primary').tap()
+  console.log('Touch input, player editor and pause passed')
+}

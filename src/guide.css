@@ -1,0 +1,165 @@
+body[data-screen='controls'] #ui {
+  display: none;
+}
+body[data-screen='controls'] #root:after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: #020b16b3;
+}
+#toolbar .howTo {
+  width: auto;
+  display: flex;
+  gap: 7px;
+  padding-inline: 11px;
+  font-weight: 700;
+  font-size: 13px;
+}
+#toolbar .howTo b {
+  color: var(--sea);
+  font-size: 17px;
+}
+.guide {
+  width: min(685px,94vw);
+  max-height: 92dvh;
+  gap: 17px;
+  padding: clamp(15px,3vw,30px);
+  touch-action: pan-y;
+}
+.guide header,
+.guide footer,
+.guideTabs,
+.guideKeys > div {
+  display: flex;
+  align-items: center;
+}
+.guide header {
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.guide h1 {
+  font: 700 clamp(27px,4vw,39px)/1.12 system-ui, sans-serif;
+  letter-spacing: -.035em;
+  margin-top: 8px;
+}
+.guideTabs {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 3px;
+}
+.guideTabs button {
+  min-height: 34px;
+  background: transparent;
+  border-color: transparent;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.guideTabs [aria-pressed=true] {
+  color: var(--sea);
+  background: #69f4e31c;
+}
+.guide p {
+  margin: 0;
+}
+.guideTip {
+  padding: 14px 18px;
+  line-height: 1.5;
+  font-size: 16px;
+  color: #f3fffc;
+  border-left: 3px solid var(--sea);
+  background: #69f4e310;
+  border-radius: 0 8px 8px 0;
+}
+.guideTrial {
+  font-size: 13px;
+  color: #c1d7e2;
+}
+.guideKeys {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px 20px;
+}
+.guideKeys > div {
+  gap: 12px;
+  min-height: 36px;
+  line-height: 1.3;
+}
+.guideKeys kbd {
+  flex: none;
+  min-width: 46px;
+  text-align: center;
+  font: 700 14px var(--mono);
+  background: #203846;
+  border: 1px solid #638293;
+  border-bottom-width: 3px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  color: #f3fbff;
+}
+.guideKeys .pressed kbd {
+  color: #051e25;
+  border-color: #4aaea4;
+  background: var(--sea);
+  transform: translateY(2px);
+}
+.guideKeys .pressed span {
+  color: var(--sea);
+}
+.guide footer {
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.guide footer .primary {
+  font: 700 16px system-ui;
+}
+.guide footer button {
+  flex: 1;
+  min-height: 48px;
+}
+@media (max-width:620px) {
+  .guide {
+    gap: 12px;
+  }
+  .guideTip {
+    font-size: 15px;
+    padding: 10px 12px;
+  }
+  .guideKeys {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .guideKeys > div {
+    min-height: 33px;
+  }
+  .guideKeys kbd {
+    font-size: 13px;
+    padding: 5px 8px;
+  }
+  #toolbar .howTo span {
+    display: none;
+  }
+  #toolbar .howTo {
+    width: 36px;
+    justify-content: center;
+  }
+  #toolbar {
+    gap: 3px;
+  }
+  body[data-zone] #area {
+    max-width: 53vw;
+  }
+}
+
+.guide:focus {
+  outline: none;
+}
+
+@media(max-width:520px){
+  .guide footer {flex-wrap:wrap}
+  .guide footer button {font-size:13px;padding:7px;min-width:106px}
+  .guide footer .primary {flex-basis:100%}
+}

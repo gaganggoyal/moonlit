@@ -1,0 +1,166 @@
+#navigation {
+  --gold: #ffc765;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  font: 550 13px/1.35 system-ui, sans-serif;
+  color: #f0ffff;
+}
+#navigation [hidden], #navigation[hidden], body.filming #navigation,
+body:has(#stats[data-clean]) #navigation:not(.expanded), body:not([data-zone]):has(#ui.arrival) #navigation:not(.expanded),
+body[data-screen='map'] :is(#ui,#diagnostics,#world,#toolbar,#mobile) {
+  display: none !important;
+}
+#mission-card {
+  position:absolute;
+  top:calc(3% + 56px);
+  left:3%;
+  width:clamp(184px,15vw,234px);
+  border:1px solid #79e8e459;
+  border-radius:12px;
+  background:linear-gradient(120deg,#081b29fa,#061520e8);
+  box-shadow:0 8px 22px #02121e57;
+  overflow:hidden;
+  pointer-events:auto;
+  cursor:pointer;
+}
+body[data-zone] #navigation:not(.expanded) #mission-card {top:calc(3% + clamp(94px,7.9vw,116px))}
+body[data-zone="ash"] #navigation:not(.expanded) #mission-card {top:calc(3% + 136px)}
+.map-frame {position:relative;background:#0b2331}
+#mission-card {-webkit-tap-highlight-color:transparent}
+.map-frame canvas {display:block;width:100%;height:clamp(112px,9vw,152px)}
+#navigation button {
+  font:700 14px/1.3 system-ui;
+  cursor:pointer;
+  background:#133347;
+  border:1px solid #a4faff42;
+  color:#eefffd;
+  border-radius:7px;
+  padding:10px;
+}
+#navigation #enlarge-map {min-height:0}
+#navigation button:hover {filter:brightness(1.23)}
+#navigation button:focus-visible {outline:2px solid #fff;outline-offset:2px}
+#navigation #enlarge-map {
+  position:absolute;bottom:6px;right:6px;
+  display:flex;gap:5px;align-items:center;
+  font-size:11px;padding:4px 6px;background:#00131af2;
+}
+#enlarge-map kbd {font:600 10px var(--mono);color:var(--sea)}
+#enlarge-map span {color:var(--sea)}
+.mission-copy {padding:11px 13px 12px}
+#mission-title,#mission-label,#mission-hint {display:block}
+#mission-label {font:750 10.5px/1.3 var(--mono);letter-spacing:.075em;color:var(--gold);text-transform:uppercase}
+#mission-title {font:800 16px/1.2 var(--title);letter-spacing:-.03em;margin:4px 0 3px}
+#mission-hint {font-size:12px;color:#c7e5e5}
+#briefing {display:none}
+#waypoint {
+  position:absolute;
+  transform:translate(-50%,-100%);
+  text-align:center;
+  pointer-events:none;
+  white-space:nowrap;
+  filter:drop-shadow(0 2px 5px #000a);
+}
+#waypoint span {
+  display:block;
+  padding:5px 10px;
+  color:#ffdc8c;
+  font-weight:750;
+  font-size:13px;
+  background:#151c20ed;
+  border:1px solid #ffd173ae;
+  border-radius:6px;
+}
+#waypoint i {
+  display:block;width:11px;height:11px;
+  transform:rotate(45deg);
+  background:#ffb534;
+  border:2px solid #fff0b6;
+  margin:7px auto 2px;
+  box-shadow:0 0 13px #ffaf2fb3;
+}
+#waypoint.offscreen i {visibility:hidden}
+#navigation.expanded {
+  display:grid;place-items:center;
+  background:#010c18c9;
+  backdrop-filter:blur(7px);
+  pointer-events:auto;z-index:395;
+  padding:4vh 4vw;
+  overflow:auto;touch-action:pan-y;
+}
+.expanded #mission-card {
+  display:grid;
+  grid-template-columns:1.18fr 1fr;
+  position:relative;left:auto;top:auto;
+  width:min(900px,92vw);
+  cursor:default;
+  background:#081c2a;
+}
+#navigation.expanded #enlarge-map {display:none}
+.expanded .map-frame canvas {position:absolute;inset:0;height:100%}
+.expanded .mission-copy {padding:clamp(20px,2.3vw,36px)}
+.expanded #mission-label {font-size:12px}
+.expanded #mission-title {font-size:clamp(23px,2.3vw,36px);margin:8px 0}
+.expanded #mission-hint {font-size:15px;color:var(--sea)}
+.expanded #briefing {display:grid;gap:7px;line-height:1.5}
+#mission-brief {color:#bcd1db;font-size:14px;margin:9px 0}
+#map-legend {display:flex;gap:16px;color:var(--sea);font-size:12px;margin:5px 0 8px}
+#key-goal {color:var(--gold)}
+#key-foe {color:#ff8086}
+#navigation #resume-map {background:var(--sea);color:#051924}
+#route-list {margin:0;padding-left:1.7em;color:#9ebacb;line-height:1.8}
+#route-list [data-status='current']{color:var(--gold);font-weight:750}
+#route-list [data-status='done']{color:var(--sea)}
+#route-list [data-status='done']::after{content:'   ✓'}
+@media(max-width:920px),(max-height:630px) {
+  #navigation:not(.expanded) #mission-card {width:169px}
+  .map-frame canvas {height:101px}
+  #navigation:not(.expanded) .mission-copy {padding:8px 9px}
+  #navigation:not(.expanded) #mission-title {font-size:14px}
+  #navigation:not(.expanded) #mission-hint {font-size:11px}
+  #waypoint span {font-size:11px}
+}
+@media(pointer:coarse),(max-width:740px) {
+  #enlarge-map kbd {display:none}
+  #navigation #enlarge-map {padding:4px}
+}
+@media(max-width:650px) and (orientation:portrait) {
+  #navigation:not(.expanded) #mission-card {width:min(286px,94vw);top:calc(10% + 45px);left:3%}
+  body[data-zone] #navigation:not(.expanded) #mission-card {top:calc(3% + 93px)}
+  body[data-zone="ash"] #navigation:not(.expanded) #mission-card {top:calc(3% + 130px)}
+  .map-frame canvas {height:94px}
+  #mission-label {font-size:9px}
+  .expanded #mission-card {grid-template-columns:1fr}
+  .expanded .map-frame {height:clamp(180px,33dvh,330px)}
+  .expanded .mission-copy {padding:15px}
+  .expanded #briefing {gap:5px}
+  #mission-brief {margin:5px 0;font-size:13px}
+  #navigation button {padding:9px}
+  #waypoint span {font-size:10px}
+}
+@media(max-width:650px) and (orientation:portrait),(max-height:550px) and (orientation:landscape) {
+  #navigation:not(.expanded) #mission-card {display:flex;align-items:center}
+  #navigation:not(.expanded) .map-frame {width:98px;flex:none}
+  #navigation:not(.expanded) .map-frame canvas {height:78px}
+  #navigation:not(.expanded) #enlarge-map {
+    position:static;justify-content:center;width:100%;border:0;border-radius:0;
+    background:#123744;padding:5px;
+  }
+  #navigation:not(.expanded) #mission-label {font-size:9px;letter-spacing:.04em}
+  #navigation:not(.expanded) .mission-copy {padding:7px 9px}
+}
+@media(max-height:550px) and (orientation:landscape){
+  #navigation:not(.expanded) #mission-card,body[data-zone] #navigation:not(.expanded) #mission-card {
+    width:248px;top:calc(3% + 47px);
+  }
+  body[data-zone] #navigation:not(.expanded) #mission-card{top:calc(3% + 90px)}
+  body[data-zone="ash"] #navigation:not(.expanded) #mission-card{top:calc(3% + 111px)}
+  #navigation:not(.expanded) .map-frame canvas {height:65px}
+  #mission-label {font-size:9px}
+  #navigation:not(.expanded) #mission-title {font-size:13px}
+  .expanded .mission-copy {padding:12px;max-height:88dvh;overflow:auto;touch-action:pan-y}
+  .expanded #mission-title{font-size:20px}
+  #mission-brief {font-size:12px}
+}

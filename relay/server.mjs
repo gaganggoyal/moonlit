@@ -1,0 +1,112 @@
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { WebSocketServer } from './vendor/ws/wrapper.mjs'
+const types = {
+  html: 'text/html; charset=utf-8',
+  js: 'text/javascript',
+  css: 'text/css',
+  jpg: 'image/jpeg',
+  webp: 'image/webp',
+  glb: 'model/gltf-binary',
+  hdr: 'image/vnd.radiance',
+  ktx2: 'image/ktx2',
+  exr: 'image/x-exr',
+  png: 'image/png',
+  wasm: 'application/wasm',
+  task: 'application/octet-stream',
+  svg: 'image/svg+xml',
+}
+const host = process.env.HOST || '127.0.0.1',
+  port = Number(process.env.PORT || 4173)
+const server = createServer(async (req, res) => {
+  try {
+    const path = req.url.split('?')[0].replace(/^\/$/, '/index.html')
+    if (!/^\/(?:assets\/(?:[a-zA-Z0-9_-]+\/)*)?[\w.-]+\.[a-z0-9]+$/.test(path)) throw Error()
+    const file = await readFile(new URL('../dist' + path, import.meta.url))
+    res.writeHead(200, {
+      'Content-Type': types[path.split('.').pop()] || 'application/octet-stream',
+      'Cache-Control': 'no-store',
+    })
+    res.end(file)
+  } catch {
+    res.writeHead(404)
+    res.end('Game file unavailable')
+  }
+})
+const wss = new WebSocketServer({ noServer: true, maxPayload: 768 }),
+  rooms = new Map()
+server.on('upgrade', (req, socket, head) => {
+  if (
+    req.url !== '/sky' ||
+    !['http://' + req.headers.host, 'https://' + req.headers.host].includes(req.headers.origin)
+  )
+    return socket.destroy()
+  wss.handleUpgrade(req, socket, head, (client) => wss.emit('connection', client))
+})
+function send(client, data) {
+  if (client.readyState === 1 && client.bufferedAmount < 16384) client.send(JSON.stringify(data))
+}
+wss.on('connection', (client) => {
+  const id = randomUUID(),
+    timer = setTimeout(() => client.close(4000, 'Room timeout'), 5000)
+  let code = '',
+    room,
+    state,
+    quota = 40,
+    last = Date.now()
+  client.on('error', () => client.terminate())
+  client.on('message', (data) => {
+    let packet
+    try {
+      packet = JSON.parse(data.toString())
+    } catch {
+      return
+    }
+    const now = Date.now()
+    quota = Math.min(40, quota + (now - last) * 0.035)
+    last = now
+    if (--quota < 0 || !packet) return
+    if (!room) {
+      if (typeof packet.join !== 'string' || !/^[A-Z0-9]{4,8}$/.test(packet.join))
+        return client.close(4001, 'Use 4–8 letters or digits')
+      code = packet.join
+      if (rooms.get(code)?.size >= 8) return client.close(4002, 'Room full')
+      clearTimeout(timer)
+      room = rooms.get(code) || new Map()
+      rooms.set(code, room)
+      room.set(client, id)
+      send(client, { ready: id, code })
+      return
+    }
+    if (Number.isFinite(packet.ping)) {
+      send(client, { pong: packet.ping })
+      return
+    }
+    const { kind, name, p, q } = packet
+    if (!['helicopter', 'jet', 'plane', 'ash'].includes(kind) || typeof name !== 'string') return
+    if (
+      ![p, q].every(
+        (a, i) =>
+          Array.isArray(a) &&
+          a.length === 3 + i &&
+          a.every((n) => Number.isFinite(n) && Math.abs(n) < (i ? 1.01 : 100000)),
+      )
+    )
+      return
+    state = { id, kind, name: name.slice(0, 16), p, q }
+    for (const other of room.keys()) if (client !== other) send(other, state)
+  })
+  client.on('close', () => {
+    clearTimeout(timer)
+    if (!room) return
+    room.delete(client)
+    if (room.size === 0) rooms.delete(code)
+    else for (const other of room.keys()) send(other, { gone: id })
+  })
+})
+server.on('error', (e) => {
+  console.error('Local game server could not start.', e.message)
+  process.exitCode = 1
+})
+server.listen(port, host, () => console.log('Monsoon Night · http://' + host + ':' + port + '/'))

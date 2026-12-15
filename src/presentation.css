@@ -1,0 +1,594 @@
+:root {
+  --sea: #69f4e3;
+  --sun: #ffb554;
+  --line: #e6fff226;
+  --mist: #aac0c9;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --title: 'Avenir Next', system-ui, sans-serif;
+}
+body:is([data-screen='pause'], [data-screen='perk'], [data-screen='won'], [data-screen='lost'])
+  #root:after,
+body[data-screen='player'] #root:after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(100deg, #040d14f7 1%, #091721e8 31%, #051120a8 80%),
+    linear-gradient(0deg, #02091293, transparent);
+}
+body[data-screen='player'] #root:after {
+  background:
+    linear-gradient(90deg, #031018e3 0%, #07131d8a 32%, transparent 65%),
+    linear-gradient(0deg, #04101f6b, transparent 24%);
+}
+.panel,
+#studio {
+  border-radius: 16px;
+  background: linear-gradient(128deg, #122634f2, #071420f4 70%);
+  border: 1px solid var(--line);
+  box-shadow: 0 30px 95px #0006;
+  scrollbar-width: thin;
+  scrollbar-color: #7599a4 transparent;
+}
+.panel :is(button, select, input),
+#toolbar button,
+#studio :is(button, select) {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  transition:
+    background-color 0.17s,
+    border-color 0.17s,
+    box-shadow 0.17s;
+  color: #f3faff;
+}
+.panel button,
+#studio button {
+  background: #d3e7f40d;
+}
+.panel :is(input, select) {
+  background: #020e187a;
+  accent-color: var(--sea);
+}
+.panel :is(button, select, input):is(:focus-visible, :hover):enabled,
+#toolbar button:hover {
+  border-color: var(--sea);
+  outline: none;
+  box-shadow: 0 0 0 1px #7cffe230;
+}
+.panel button:enabled:hover {
+  background-color: #61ecd218;
+}
+.panel small,
+.gameBrand {
+  color: var(--sea);
+  font: 700 11px var(--mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.panel h1,
+.panel h2 {
+  font-family: var(--title);
+  letter-spacing: -0.05em;
+  line-height: 1.04;
+  font-weight: 800;
+}
+.panel h1 {
+  font-size: clamp(32px, 3.4vw, 54px);
+}
+.panel button.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--sea);
+  border: 0;
+  color: #03211f;
+  min-height: 48px;
+  font: 800 16px var(--title);
+}
+.panel button.primary:hover {
+  background: #a7fff0;
+}
+.panel button.primary svg {
+  fill: currentColor;
+  width: 15px;
+}
+.panel.pause {
+  width: min(1240px, 90vw);
+  max-height: 92dvh;
+  display: grid;
+  grid-template-columns: minmax(268px, 27%) 1fr;
+  gap: clamp(32px, 6vw, 100px);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  border-radius: 0;
+  align-items: center;
+  padding: 8px;
+}
+.gameBrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.16em;
+  color: #f8fffa;
+  font: 800 13px var(--title);
+}
+.gameBrand svg {
+  stroke: none;
+  fill: var(--sea);
+  width: 30px;
+}
+.pause h1 {
+  margin: 26px 0 10px;
+}
+.pilotName {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--mist);
+  font-weight: 500;
+}
+.pilotName span:first-child {
+  font-weight: 700;
+  color: #fff;
+  padding-right: 15px;
+  border-right: 1px solid #b2dac05c;
+}
+.pause .resume {
+  width: 100%;
+  margin: 24px 0 12px;
+}
+.pauseTools {
+  display: grid;
+  gap: 1px;
+}
+.pauseTools button {
+  border: 0;
+  background: none;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 41px;
+  font-size: 15px;
+}
+.pauseTools svg {
+  width: 19px;
+  color: #abc6d1;
+}
+.pauseTools button:hover svg {
+  color: var(--sea);
+}
+.pause .settings {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+  display: grid;
+  gap: 12px;
+}
+.settings input[type='range'] {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.panel label {
+  font-size: 12px;
+  color: #bcd1d9;
+}
+.settings label.row {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+}
+.settings :is(button, select) {
+  font-size: 13px;
+}
+.travel header {
+  padding-bottom: 20px;
+}
+.travel h2 {
+  font-size: clamp(30px, 3.2vw, 46px);
+  margin: 6px 0 0;
+}
+.destinations {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.destinations button {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  isolation: isolate;
+  overflow: hidden;
+  background: #132732;
+  text-align: left;
+  aspect-ratio: 0.98;
+  max-height: 24vh;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: clamp(13px, 1.15vw, 19px);
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  font-weight: 700;
+}
+.destinations button img,
+.destinations button:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform 0.35s;
+}
+.destinations button:before {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(0deg, #020d16fa 2%, #010917ac 19%, transparent 64%);
+}
+.destinations button:is(:hover, :focus-visible) img {
+  transform: scale(1.09);
+}
+.destinations button[aria-current] {
+  border: 2px solid var(--sea);
+}
+.destinations i {
+  position: absolute;
+  top: 11px;
+  left: 11px;
+  background: var(--sea);
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: #052727;
+  font: bold 10px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.friends,
+.travel .tips {
+  margin-top: 23px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  color: var(--mist);
+  line-height: 1.65;
+}
+.friends {
+  border-bottom: 0;
+  gap: 9px;
+}
+#editor {
+  width: min(416px, 44vw);
+  left: 5vw;
+  gap: 19px;
+  padding: 28px;
+  background: linear-gradient(152deg, #112b38e0, #07131ff0 72%);
+}
+#editor h1 {
+  margin-top: 6px;
+  font-size: 40px;
+}
+#editor .row.uniform label:first-child {
+  flex: 0 0 27%;
+}
+#editor .tones button {
+  border-radius: 50%;
+  min-height: 0;
+}
+#editor .scroll {
+  gap: 14px;
+}
+#editor input:not([type='color']),
+#editor select {
+  padding: 8px 12px;
+}
+#editor .row > button {
+  font-size: 12px;
+  color: var(--sea);
+}
+#editor .kitColours {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+}
+.kitColours button {
+  padding: 4px 1px;
+  min-height: 32px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.kitColours svg {
+  width: min(26px, 90%);
+  stroke: #fff3;
+  stroke-width: 1px;
+}
+.kitColours button[aria-pressed='true'] {
+  border-color: var(--sea);
+  background: #47dbc522;
+}
+.kitColours button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.kitColours button:disabled:after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  bottom: 5px;
+  right: 5px;
+  background: #c9d5df;
+  border-radius: 2px;
+  box-shadow:
+    0 -3px 0 -1px #263543,
+    0 -4px 0 #c9d5df;
+}
+#ui,
+#world {
+  text-shadow: 0 2px 6px #01060a95;
+}
+#hud section,
+#stats,
+#area,
+#readouts,
+#keys,
+#help {
+  font-variant-numeric: tabular-nums;
+}
+#hud #wave,
+#hud #baseLabel,
+#area,
+#readouts,
+#help,
+#keys,
+#hud #player,
+#hud #ammo,
+#hud #target {
+  background: linear-gradient(110deg, #04131fd6, #04142185);
+  border: 1px solid #d7f6ff24;
+  border-radius: 8px;
+  letter-spacing: 0.055em;
+}
+#hud #wave,
+#hud #baseLabel {
+  top: 3%;
+  padding: 11px 15px;
+  line-height: 1.2;
+}
+#hud #baseLabel {
+  border-left: 3px solid var(--sea);
+}
+#hud #wave {
+  color: #fff;
+}
+#hud #player,
+#hud #ammo {
+  font: 800 18px var(--title);
+  padding: 11px 14px 10px;
+}
+#player:after {
+  height: 6px;
+  border-radius: 2px;
+  mask-image: repeating-linear-gradient(90deg, #000 0 calc(10% - 2px), transparent calc(10% - 2px) 10%);
+}
+#hud #target {
+  bottom: calc(5% + 54px);
+  color: var(--sun);
+  padding: 7px 11px;
+  font: 700 11px var(--mono);
+}
+#area {
+  top: 3%;
+  font: 800 clamp(18px, 1.95vw, 34px) var(--title);
+  letter-spacing: -0.035em;
+  border-left: 3px solid var(--sea);
+  padding: 7px 16px;
+}
+#readouts {
+  top: calc(3% + clamp(48px, 4.3vw, 68px));
+  color: var(--sea);
+  padding: 9px 14px;
+  font: 600 clamp(11px, 0.98vw, 15px) var(--mono);
+  letter-spacing: 0.025em;
+}
+#help,
+#keys {
+  font: 600 clamp(11px, 0.91vw, 14px) system-ui;
+  letter-spacing: 0;
+  padding: 12px 20px;
+}
+#keys b {
+  color: var(--sea);
+}
+#toolbar button {
+  background: #031423ad;
+}
+#intro strong {
+  font: 900 italic clamp(34px, 7.7vw, 130px)/1 var(--title);
+  letter-spacing: -0.072em;
+}
+#intro em {
+  color: var(--sea);
+}
+#intro span {
+  color: #fff;
+  font: 700 clamp(10px, 1vw, 18px) var(--mono);
+  letter-spacing: 0.32em;
+}
+@media (max-width: 1050px) {
+  .panel.pause {
+    gap: 30px;
+    grid-template-columns: 245px 1fr;
+    width: 94vw;
+  }
+  .destinations {
+    gap: 8px;
+  }
+  .destinations button {
+    padding: 10px;
+    aspect-ratio: 0.82;
+  }
+  .settings .row {
+    gap: 6px;
+  }
+  #editor {
+    padding: 20px;
+    left: 3vw;
+  }
+}
+@media (max-width: 900px) {
+  #hud #wave {
+    top: 11%;
+  }
+  .destinations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .destinations button {
+    aspect-ratio: 1.8;
+    max-height: 134px;
+  }
+  #hud #baseLabel,
+  #hud #wave {
+    padding: 9px 11px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 740px), (pointer: coarse) {
+  #hud #player,
+  #hud #ammo {
+    padding: 6px 9px;
+    font: 700 12px system-ui;
+  }
+  #hud #target {
+    bottom: calc(4% + 89px);
+    padding: 6px;
+    font-size: 9px;
+  }
+  #area {
+    max-width: 56vw;
+    font-size: 15px;
+    padding: 8px 11px;
+  }
+  #readouts {
+    max-width: 90vw;
+    font-size: 10px;
+    top: calc(3% + 50px);
+  }
+  #help {
+    font-size: 10px;
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  body[data-screen='player'] #root:after {
+    background: linear-gradient(0deg, #031321 0%, transparent 65%);
+  }
+  #editor {
+    width: 100%;
+    left: 0;
+    padding: 14px 17px max(14px, env(safe-area-inset-bottom));
+    gap: 10px;
+    border-radius: 18px 18px 0 0;
+  }
+  #editor h1 {
+    font-size: 26px;
+    margin: 0;
+  }
+  #editor small {
+    font-size: 9px;
+  }
+  #editor .scroll {
+    gap: 12px;
+  }
+  .panel.pause {
+    display: flex;
+    align-items: stretch;
+    gap: 24px;
+    max-height: 94dvh;
+    padding: 8px 16px 24px;
+  }
+  .pause .settings {
+    margin-top: 9px;
+  }
+  .pauseTools {
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .pauseTools button {
+    border: 1px solid var(--line);
+    background: #c1ebfa0f;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .pauseTools svg {
+    width: 16px;
+    flex-shrink: 0;
+  }
+  .pause h1 {
+    margin-top: 12px;
+  }
+  .pause .resume {
+    margin: 16px 0 10px;
+  }
+  .travel h2 {
+    font-size: 26px;
+  }
+  .destinations button {
+    aspect-ratio: 1.5;
+  }
+  .tones {
+    gap: 5px;
+  }
+  .tones button {
+    width: 26px;
+    height: 26px;
+  }
+  #hud #wave {
+    top: 10%;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .panel.pause {
+    align-items: start;
+    gap: 20px;
+    padding: 8px;
+  }
+  #editor {
+    padding: 12px;
+    width: min(46vw, 350px);
+    gap: 8px;
+  }
+  #editor h1 {
+    font-size: 24px;
+    margin: 0;
+  }
+  #hud #wave {
+    top: 3%;
+  }
+  #hud #baseLabel {
+    max-width: 29vw;
+  }
+  #editor .tones button {
+    width: 23px;
+    height: 23px;
+  }
+  #editor .tones {
+    gap: 4px;
+  }
+  #hud #target {
+    bottom: calc(4% + 36px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .destinations button img,
+  .panel button {
+    transition: none;
+  }
+}

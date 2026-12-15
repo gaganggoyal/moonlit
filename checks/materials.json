@@ -1,0 +1,90 @@
+[
+  {
+    "id": "wet_asphalt",
+    "blue": 0,
+    "bytes": 2838477,
+    "albedo": 1024,
+    "normal": 1024,
+    "orm": 1024
+  },
+  {
+    "id": "cracked_road",
+    "blue": 0,
+    "bytes": 777823,
+    "albedo": 1024,
+    "normal": 512,
+    "orm": 512
+  },
+  {
+    "id": "wet_ground",
+    "blue": 0,
+    "bytes": 863503,
+    "albedo": 1024,
+    "normal": 512,
+    "orm": 512
+  },
+  {
+    "id": "brick",
+    "blue": 0,
+    "bytes": 866446,
+    "albedo": 1024,
+    "normal": 512,
+    "orm": 512
+  },
+  {
+    "id": "concrete_wall",
+    "blue": 0,
+    "bytes": 527573,
+    "albedo": 1024,
+    "normal": 512,
+    "orm": 512
+  },
+  {
+    "id": "painted_metal",
+    "blue": 133,
+    "bytes": 529308,
+    "albedo": 1024,
+    "normal": 512,
+    "orm": 512
+  },
+  {
+    "id": "plaster_wall",
+    "blue": 0,
+    "bytes": 721326,
+    "albedo": 1024,
+    "normal": 512,
+    "orm": 512
+  },
+  {
+    "id": "rusty_corrugated",
+    "blue": 97,
+    "bytes": 520052,
+    "albedo": 1024,
+    "normal": 512,
+    "orm": 512
+  },
+  {
+    "id": "rusty_shutter",
+    "blue": 99,
+    "bytes": 551922,
+    "albedo": 1024,
+    "normal": 512,
+    "orm": 512
+  },
+  {
+    "id": "sidewalk",
+    "blue": 0,
+    "bytes": 769362,
+    "albedo": 1024,
+    "normal": 512,
+    "orm": 512
+  },
+  {
+    "id": "tiles",
+    "blue": 0,
+    "bytes": 531098,
+    "albedo": 1024,
+    "normal": 512,
+    "orm": 512
+  }
+]

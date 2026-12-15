@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" href="data:," />
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>Monsoon Night · Rooftop 7</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #071626;
+        color: white;
+        font: 14px system-ui;
+        overflow: hidden;
+      }
+      #root,
+      #boot,
+      #fallback {
+        position: fixed;
+        inset: 0;
+      }
+      #boot {
+        z-index: 9;
+        background:
+          radial-gradient(ellipse at 33% 85%, #02719296, transparent 22%),
+          radial-gradient(ellipse at 75% 81%, #ca334669, transparent 24%),
+          linear-gradient(#071527, #25495b 69%, #04101d 70%, #0e2538);
+      }
+      #boot {
+        background-image:
+          linear-gradient(180deg, #05143228, #03122309 47%, #020e1fec), url('/storm.jpg');
+        background-size: cover;
+        background-position: center;
+      }
+      #boot:before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          80deg,
+          transparent 0 22px,
+          #73b1db24 23px,
+          transparent 24px 65px
+        );
+        animation: fall 1.1s linear infinite;
+      }
+      @keyframes fall {
+        to {
+          background-position: 66px 0;
+        }
+      }
+      #load {
+        position: absolute;
+        left: 7%;
+        bottom: 10%;
+        width: min(360px, 84%);
+        text-shadow: 0 2px 9px black;
+      }
+      #load b {
+        display: block;
+        margin-bottom: 12px;
+        letter-spacing: 0.22em;
+        color: #74f2df;
+        font-size: 12px;
+      }
+      #load progress {
+        width: 100%;
+        margin-top: 12px;
+        accent-color: #74f2df;
+        height: 6px;
+      }
+      button {
+        cursor: pointer;
+      }
+      #load button {
+        padding: 10px;
+        margin: 10px 8px 0 0;
+      }
+      #start-menu {display:grid;gap:10px}
+      #start-menu[hidden] {display:none}
+      #load #start-menu button {
+        display:flex;align-items:center;gap:13px;border-radius:9px;
+        color:#f6fffc;border:1px solid #94e2db66;background:#061b28e8;
+        text-align:left;font:750 17px system-ui;padding:14px 17px;margin:0;
+        box-shadow:0 8px 28px #00111880
+      }
+      #load #start-menu #start-route {background:#79f1dd;color:#031b26}
+      #start-menu span {flex:1}
+      #start-menu small {display:block;font:500 13px/1.4 system-ui;margin-top:3px}
+      #start-menu svg {width:24px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linejoin:round}
+      #start-menu button:hover {filter:brightness(1.14)}
+      #start-menu button:focus-visible {outline:2px solid white;outline-offset:3px}
+      @media(max-height:420px) {
+        #load {bottom:5%}
+        #load #start-menu button {padding:8px 13px}
+        #load strong {font-size:38px!important;margin-bottom:12px!important}
+      }
+      @media(max-width:480px){#load strong {font-size:8.8vw!important}}
+      #boot:before {pointer-events:none}
+      #fallback {
+        z-index: 10;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="boot">
+      <div id="load">
+        <b>MEGHPUR　/　CHOOSE A MISSION</b>
+        <strong style="display:block;font:900 italic clamp(36px,5vw,82px)/1 'Avenir Next',system-ui;letter-spacing:-.065em;white-space:nowrap;margin:0 0 20px">MONSOON <em style="color:#74f2df">NIGHT</em></strong>
+        <div id="start-menu" hidden>
+          <button id="start-route" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zm7-3v15m6-12v15"/></svg>
+            <span>Street rescue<small>Follow the map to deliver medicine</small></span> →
+          </button>
+          <button id="start-game" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 4v5q0 7-9 11-9-4-9-11V6zM8 12l3 3 5-6"/></svg>
+            <span>Rooftop defense<small>Survive 10 waves of zombies</small></span> →
+          </button>
+        </div>
+        <div id="label" role="status"></div>
+        <progress hidden max="5" value="1"></progress>
+        <div id="recover"></div>
+      </div>
+    </div>
+    <canvas id="fallback" hidden></canvas>
+    <script>
+      let timer,
+        stage,
+        failed = false
+      const boot = document.getElementById('boot'),
+        label = document.getElementById('label'),
+        actions = document.getElementById('recover')
+      window.step = (name, progress = 1) => {
+        if (failed) return
+        clearTimeout(timer)
+        boot.hidden = !name
+        stage = name
+        label.textContent = name
+        actions.textContent = ''
+        document.querySelector('progress').value = progress
+        if (name) timer = setTimeout(() => window.fail(name), 12000)
+      }
+      window.fail = (name) => {
+        failed = true
+        clearTimeout(window.menuDeadline)
+        document.getElementById('start-menu').hidden = true
+        clearTimeout(timer)
+        boot.hidden = false
+        label.textContent =
+          'Stopped at ' + name + '. Retry with reduced graphics or play the offline backup.'
+        actions.textContent = ''
+        for (const [text, fn] of [
+          [
+            'Retry safe mode',
+            () => {
+              if (location.search === '?safe=1') location.reload()
+              else location.search = '?safe=1'
+            },
+          ],
+          ['2D backup', backup],
+        ]) {
+          const b = document.createElement('button')
+          b.textContent = text
+          b.onclick = fn
+          actions.append(b)
+        }
+      }
+      function backup() {
+        const c = document.getElementById('fallback'),
+          ctx = c.getContext('2d')
+        c.hidden = false
+        boot.hidden = true
+        c.width = 800
+        c.height = 450
+        let score = 0,
+          missed = 0,
+          frame = 0,
+          foes = []
+        c.onpointerdown = (e) => {
+          e.stopPropagation()
+          if (missed >= 5) {
+            missed = score = 0
+            foes = []
+            return
+          }
+          const i = foes.findIndex(
+            (f) =>
+              Math.hypot(f.x - (e.clientX * 800) / innerWidth, f.y - (e.clientY * 450) / innerHeight) <
+              38,
+          )
+          if (i !== -1) {
+            score++
+            foes.splice(i, 1)
+          }
+        }
+        function draw() {
+          ctx.fillStyle = '#071828'
+          ctx.fillRect(0, 0, 800, 450)
+          ctx.fillStyle = '#244762'
+          for (let i = 0; i < 20; i++) ctx.fillRect(i * 42, 145 + Math.sin(i * 21) * 87, 38, 350)
+          ctx.fillStyle = '#4bc0f1'
+          for (let i = 0; i < 132; i++) ctx.fillRect((i * 61) % 800, (i * 57 + frame * 7) % 450, 1, 9)
+          ctx.fillStyle = '#ffc06a'
+          ctx.fillRect(0, 393, 800, 4)
+          ctx.font = 'bold 19px system-ui'
+          ctx.fillText(
+            'ROOFTOP 07    /    Tap the zombies     ' + score + ' pts     ' + (5 - missed) + ' lives',
+            25,
+            40,
+          )
+          if (missed >= 5) ctx.fillText('Tap to retry', 333, 219)
+          else {
+            if (frame++ % 65 === 0) foes.push({ x: 50 + Math.random() * 700, y: 66 })
+            for (const f of foes) {
+              f.y += 1.3 + score * 0.04
+              ctx.save()
+              ctx.translate(f.x, f.y)
+              ctx.rotate(0.17 * Math.sin(f.y * .07 + f.x))
+              const oval = (color, x, y, w, h) => {
+                ctx.fillStyle = color
+                ctx.beginPath()
+                ctx.ellipse(x, y, w, h, 0, 0, 2 * Math.PI)
+                ctx.fill()
+              }
+              oval('#152437', 0, 18, 29, 14)
+              oval('#7f9687', 0, -5, 20, 24)
+              oval('#101827', -2, -23, 17, 7)
+              for (const side of [-1, 1]) {
+                oval('#273139', 8 * side, -9, 8, 7)
+                oval('#99ffe2', 8 * side, -9, 4, 3)
+                oval('#849c91', 25 * side, 10 + Math.sin(f.y * .1) * 4 * side, 8, 11)
+              }
+              oval('#1b1120', 0, 6, 9, 7)
+              ctx.fillStyle = '#dad5b9'
+              for (const x of [-6, -2, 2]) ctx.fillRect(x, 1, 3, 4)
+              ctx.restore()
+            }
+            foes = foes.filter((f) => {
+              if (f.y > 390) {
+                missed++
+                return false
+              }
+              return true
+            })
+          }
+          requestAnimationFrame(draw)
+        }
+        draw()
+      }
+      window.addEventListener('error', (e) => {
+        if (stage && e.message) window.fail(stage)
+      })
+      window.menuDeadline = setTimeout(() => window.fail('Start menu'), 12000)
+    </script>
+    <script type="module" src="/src/launch.ts"></script>
+  </body>
+</html>

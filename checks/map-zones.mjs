@@ -1,0 +1,26 @@
+import { capture, task, mapOpen } from './missions.mjs'
+import assert from 'node:assert/strict'
+export default async function(p) {
+  await task(p,'Survive wave 1')
+  await p.waitForTimeout(1800)
+  await capture(p,'roof')
+  await p.mouse.click(720,400)
+  await p.keyboard.press('Tab')
+  await mapOpen(p)
+  assert.equal(await p.isVisible('#key-foe'),true)
+  await capture(p,'roof-map')
+  await p.click('#play-rescue')
+  await task(p,'Rescue the survivor')
+  await p.waitForTimeout(800)
+  await capture(p,'heli')
+  await p.click('#enlarge-map')
+  await mapOpen(p)
+  await capture(p,'heli-map')
+  await p.click('#play-street')
+  await task(p,'Enter the rescue car')
+  await p.click('#mission-title')
+  await mapOpen(p)
+  await p.click('#play-roof')
+  await task(p,'Survive wave 1')
+  console.log('Map with pointer lock, flight rescue, street and rooftop switching verified')
+}

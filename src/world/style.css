@@ -1,0 +1,231 @@
+#world {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  color: #f1faff;
+  font: bold 13px system-ui;
+  letter-spacing: 0.11em;
+  text-shadow:
+    0 1px 4px #02111d,
+    0 2px 18px black;
+}
+body[data-zone] #world {
+  display: block;
+}
+body[data-zone] :is(#keys, #hud, #cross, #intro),
+body[data-zone]:not([data-screen='play']) #world,
+body[data-zone]:has(#stats[data-clean]) #world {
+  display: none;
+}
+#area,
+#readouts,
+#help {
+  position: absolute;
+  left: 3%;
+  white-space: pre-line;
+}
+#area {
+  top: 5%;
+  font-weight: 800;
+  font-size: clamp(15px, 2vw, 36px);
+  letter-spacing: -0.03em;
+}
+#readouts {
+  top: calc(5% + clamp(25px, 3vw, 50px));
+  color: #ffd479;
+  font-size: clamp(10px, 0.95vw, 16px);
+}
+#help {
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94%;
+  border-radius: 6px;
+  background: #031220bd;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: clamp(10px, 0.9vw, 14px);
+  letter-spacing: 0.02em;
+}
+#world.inside #help {
+  bottom: 33%;
+  background: #03122099;
+  font-size: 11px;
+  padding: 5px 9px;
+}
+.pause {
+  overflow-y: auto;
+}
+.destinations {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+@media (pointer: coarse), (max-width: 740px) {
+  body[data-zone] #help {
+    font-size: 10px;
+    bottom: 1%;
+    max-width: 98%;
+    padding: 5px 7px;
+  }
+  body[data-zone] #buttons {
+    bottom: 16%;
+  }
+}
+body.filming :is(#ui, #toolbar, #world, #mobile) {
+  display: none !important;
+}
+#studio {
+  position: fixed;
+  top: 3%;
+  right: 2%;
+  width: min(310px, 94vw);
+  max-height: 94dvh;
+  overflow: auto;
+  z-index: 12;
+  padding: 18px;
+  background: linear-gradient(150deg, #142b38f2, #04121df2);
+  border: 1px solid #73d6dc55;
+  box-shadow: 0 14px 56px #0007;
+  border-radius: 14px;
+  color: white;
+  font: 13px system-ui;
+  backdrop-filter: blur(12px);
+}
+#studio :is(header, div, label) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 7px 0;
+}
+#studio header {
+  color: #92f3ef;
+  letter-spacing: 2px;
+  margin-top: 0;
+}
+#studio :is(button, select) {
+  font: 600 12px system-ui;
+  min-height: 32px;
+  padding: 7px;
+  background: #284558;
+  color: white;
+  border: 1px solid #54849150;
+  border-radius: 6px;
+}
+#studio #png {
+  color: #04222a;
+  background: #89ece2;
+}
+#studio button:hover {
+  background: #49748a;
+}
+#studio input {
+  accent-color: #86e6da;
+  width: 54%;
+}
+#studio input[type='checkbox'] {
+  width: auto;
+}
+#studio output {
+  display: block;
+  color: #ffc577;
+  margin: 14px 0 7px;
+}
+#studio small {
+  color: #a6c2d3;
+  line-height: 1.5;
+}
+#net {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #92ffdc;
+  font-size: 12px;
+}
+.friends {
+  display: grid;
+  gap: 6px;
+  border-block: 1px solid #8eb6cc38;
+  padding: 10px 0;
+}
+.friends input {
+  min-width: 0;
+  flex: 1;
+  letter-spacing: 0.09em;
+}
+.friends output {
+  font-size: 12px;
+  color: #a5ffe1;
+}
+.panel.pause {
+  width: min(455px, 94vw);
+  gap: 10px;
+  padding: 21px;
+}
+.pause button {
+  min-height: 37px;
+  padding: 7px 9px;
+}
+@media (max-width: 760px) {
+  #net {
+    top: 1%;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
+
+.panel.creditPanel {
+  width: min(650px, 94vw);
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  text-align: left;
+}
+.creditHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.creditPanel .sources {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 0 12px 12px 0;
+  scrollbar-color: #48757f transparent;
+  line-height: 1.55;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  color: #ccdae7;
+}
+.creditPanel h2 {
+  color: #ffcf92;
+  font-size: 19px;
+  margin: 0;
+}
+.creditPanel h3 {
+  color: #74ebdf;
+  margin-top: 20px;
+}
+.creditPanel article {
+  border-top: 1px solid #68bccb33;
+  padding: 12px 0;
+}
+.creditPanel article strong {
+  color: #fff;
+}
+.creditPanel article small {
+  display: block;
+  text-transform: none;
+  letter-spacing: 0;
+  font:
+    11px/1.6 ui-monospace,
+    monospace;
+  color: #8facbf;
+}

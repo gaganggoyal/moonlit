@@ -1,0 +1,13 @@
+node_modules
+dist
+checks/.test.mjs
+captures
+*.zip
+
+# Unpacked copy of the packaged game
+build
+
+# Trailer videos: several are over GitHub's 100 MB file limit
+trailer
+
+.DS_Store

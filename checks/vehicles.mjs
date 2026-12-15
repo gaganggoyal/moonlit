@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict'
+export default async p=>{
+ const hold=async(code,seconds)=>{await p.keyboard.down(code);await p.waitForTimeout(seconds*1000);await p.keyboard.up(code)}
+ const get=async text=>p.getByText(text,{exact:false}).first().waitFor({timeout:3800})
+ await p.waitForTimeout(580)
+ await hold('d',1.08)
+ await hold('w',2.88)
+ await p.keyboard.press('f')
+ await get('AUTO-RICKSHAW')
+ await p.screenshot({path:'captures/11-auto.png'})
+ await p.keyboard.press('f')
+ await hold('w',2.4)
+ await p.keyboard.press('f')
+ await get('RESCUE BOAT')
+ await hold('w',1.2)
+ await p.screenshot({path:'captures/11-boat.png'})
+ console.log('Auto and boat entered, accelerated and exited car lane')
+ await p.keyboard.press('Escape');await p.getByText('Roof stairs',{exact:true}).click()
+ await p.keyboard.down('w')
+ await p.waitForTimeout(3500)
+ await p.screenshot({path:'captures/11-stairs.png'})
+ await p.waitForTimeout(12400)
+ await p.keyboard.up('w')
+ assert(!(await p.locator('#help').innerText()).includes('Descend'))
+ console.log('Stair descent complete')
+}

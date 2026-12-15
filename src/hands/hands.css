@@ -1,0 +1,69 @@
+#hands-free[hidden],body.filming #hands-free,body[data-screen=hands] #ui {display:none!important}
+#hands-free {font:550 14px/1.45 system-ui;color:#ecfaff;pointer-events:none}
+#hands-free.setup {
+  position:fixed;inset:0;z-index:399;display:grid;place-items:center;overflow:auto;padding:4vh 4vw;
+  background:#020e19cd;backdrop-filter:blur(6px);pointer-events:auto;touch-action:pan-y
+}
+.hf-sheet {
+  max-width:610px;width:100%;border:1px solid #52808d80;background:linear-gradient(120deg,#0c2736,#071723);
+  border-radius:18px;padding:clamp(18px,2.3vw,32px);box-shadow:0 15px 65px #0006
+}
+.hf-sheet h1 {font:800 clamp(25px,2.55vw,37px)/1.2 var(--title);margin:6px 0;letter-spacing:-.025em}
+.hf-sheet small {font:700 11px/1.3 var(--mono);letter-spacing:.08em;color:var(--sea)}
+.hf-sheet p {margin:8px 0;color:#c2dbe4}
+.hf-sheet strong {color:#fff}
+.hf-sheet .hf-fine {font-size:12px;color:#9bb9c9}
+#speech-notice {color:#ffce80;font-size:13px}
+.hf-option,.hf-sheet footer {display:flex;align-items:center;gap:12px;border-top:1px solid #b3f2f824;padding-top:16px;margin-top:16px}
+.hf-option span {font-size:12px;color:#a6d3e0}
+.hf-option button {display:flex;justify-content:space-between;gap:12px;align-items:center;min-width:193px;text-align:left}
+.hf-option button b {padding:2px 9px;border-radius:12px;background:#476275;font-size:12px}
+.hf-option button[aria-pressed=true] {border-color:#67efd6}
+.hf-option button[aria-pressed=true] b {background:var(--sea);color:#011e2a}
+.hf-poses {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.hf-poses span {background:#03121ea6;border-radius:7px;padding:9px 10px;font-size:12px;color:#bad7e6}
+.hf-poses b {display:block;color:#77f0da;font-size:13px}
+.hf-sheet footer button {font-size:14px}
+.hf-sheet footer .primary {margin-left:auto;padding-inline:26px}
+#hands-hud {
+  position:fixed;right:3%;bottom:10%;z-index:9;display:flex;flex-direction:column;
+  align-items:flex-end;gap:4px;max-width:40vw
+}
+body:not([data-zone]) #hands-hud {bottom:calc(5% + 106px)}
+#hands-video {width:1px;height:1px;opacity:0;position:absolute;transform:scaleX(-1);border-radius:10px}
+#hands-hud.with-video video {width:clamp(136px,13vw,200px);height:auto;aspect-ratio:4/3;object-fit:fill;opacity:1;position:static;outline:1px solid #82ffee80;background:#0a1b26}
+.setup #hands-hud.with-video video {position:absolute;opacity:0;width:1px}
+.hf-labels {display:flex;align-items:stretch;background:#051824f2;border-radius:9px;border:1px solid #4f818b91;pointer-events:auto}
+#hands-hud button {
+  font:700 12px/1.45 system-ui;text-transform:none;letter-spacing:0;padding:6px 9px;min-height:32px;
+  background:none;color:#a1ffef;text-align:left;border:0
+}
+#hands-hud button:hover {background:#87ebee2e}
+#hands-hud #hands-stop {color:#ffcb84}
+#hands-hud span {display:block;color:white}
+#hands-hud #hands-motion {color:#ffd07c;font-size:11px}
+#hands-hud i {display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#78f6df}
+#hands-hud #voice-word i {background:#eaba71}
+#hands-hud #voice-word.live i {background:#ff6269;box-shadow:0 0 7px #ff070e99}
+@media(max-width:680px),(pointer:coarse) {
+  #hands-hud,body:not([data-zone]) #hands-hud {max-width:53vw;bottom:25%}
+  #hands-hud.with-video video {width:106px}
+  #hands-hud button {font-size:11px;padding:6px}
+  .hf-poses {grid-template-columns:1fr 1fr}
+  .hf-sheet footer {flex-wrap:wrap;gap:7px}
+  .hf-sheet footer button,.hf-sheet footer .primary {font-size:12px;padding:9px 10px}
+  .hf-option {align-items:flex-start;flex-direction:column;gap:7px}
+  .hf-option button {width:100%}
+  #hands-free.setup {padding:2vh 3vw;align-items:start}
+}
+@media(orientation:landscape) and (max-height:550px) {
+  #hands-hud,body:not([data-zone]) #hands-hud {bottom:31%;max-width:32vw}
+  #hands-hud.with-video video {width:89px}
+}
+
+@media(pointer:coarse),(max-width:740px) {
+  body:not([data-zone]) #hands-hud {bottom:calc(16% + 90px)}
+}
+@media(orientation:landscape) and (max-height:600px) {
+  body:not([data-zone]) #hands-hud {bottom:calc(28% + 71px)}
+}
