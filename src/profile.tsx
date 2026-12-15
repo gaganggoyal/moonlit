@@ -1,5 +1,6 @@
 import { Guide } from './guide'
 import { Pause } from './controls'
+import { input } from './input'
 import React, { useState, useSyncExternalStore } from 'react'
 const params = new URLSearchParams(location.search)
 export function read(key: string, alt = '') {
@@ -342,7 +343,7 @@ export function Panels() {
           Wave {session.wave}　·　{session.score} pts　·　Best {read('best', '0')}
         </div>
         {mode === 'won' && <button onClick={() => session.endless()}>Continue endless</button>}
-        <button className="primary" onClick={() => location.reload()}>
+        <button className="primary" onClick={() => input.restart()}>
           New night
         </button>
       </div>
