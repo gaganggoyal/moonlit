@@ -33,7 +33,7 @@ import { sign, glow, env } from '../city'
 import { session } from '../profile'
 import { views } from '../views'
 import { district } from './ring'
-import { advance, around, bodies, settle, type Hit, type Solid } from './solid'
+import { advance, around, bodies, reach, settle, type Hit, type Solid } from './solid'
 import { Traffic, type Obstacle } from './traffic'
 import type { World } from './index'
 export const forward = (yaw: number) => new V(-Math.sin(yaw), 0, -Math.cos(yaw))
@@ -549,6 +549,8 @@ export class Street {
   // Metres per second along the road, so that the drivers behind can follow.
   along = 0
   scraping = false
+  // How much of its usual distance the camera has: to the side, and behind.
+  room = { side: 1, back: 1 }
   avatar
   vehicles
   crowd
@@ -659,6 +661,7 @@ export class Street {
     this.ride = 0
     this.speed = this.heading = this.along = 0
     this.scraping = false
+    this.room.side = this.room.back = 1
     this.p.set(24, 0, 6.8)
     this.tiers = mode === 'stairs' ? 0.001 : 0
     if (this.tiers) this.p.set(14.94, 32, 7)
@@ -903,7 +906,6 @@ export class Street {
       p.y = -depthHere
     }
     this.along = dt > 0 ? (p.z - z0) / dt : 0
-    this.avatar.root.visible = !this.ride
     this.avatar.root.position.copy(p)
     this.avatar.root.rotation.y = this.heading
     this.avatar.torso.rotation.x = -.154 - .13*Math.abs(gas) + .015*Math.sin(t*3.2)
@@ -912,11 +914,29 @@ export class Street {
     this.crowd.animate(this.ride, this.speed*dt, !!input.braking || gas*this.speed<0)
     const yaw = this.ride ? this.heading + w.yaw : w.yaw
     cam.rotation.set(w.pitch, yaw, 0, 'YXZ')
-    cam.position
-      .copy(p)
-      .add(new V(this.ride ? 0 : 0.64, 0.21, this.ride ? 7.2 : 3.9).applyQuaternion(cam.quaternion))
-    cam.position.y = Math.max(0.62, cam.position.y + (this.ride ? 1.96 : 1.52))
+    // Over the shoulder and then back, as far as the walls allow. It comes closer at
+    // once and moves away again gently.
+    const walls = around(p.x, p.z).views
+    cam.position.set(p.x, p.y + (this.ride ? 1.96 : 1.52), p.z)
+    for (const [key, way] of [
+      ['side', new V(this.ride ? 0 : 0.64, 0.21, 0)],
+      ['back', new V(0, 0, this.ride ? 7.2 : 3.9)],
+    ] as const) {
+      const free = reach(cam.position, way.applyQuaternion(cam.quaternion), walls),
+        room = this.room[key],
+        next = free < room ? free : room + (free - room) * (1 - Math.exp(-dt * 5))
+      this.room[key] = next > 0.999 ? 1 : next
+      cam.position.addScaledVector(way, this.room[key])
+    }
+    // Pulled in over a vehicle it stays above the roof, and it never enters the avatar.
+    const behind = Math.hypot(cam.position.x - p.x, cam.position.z - p.z),
+      { l, high } = bodies[this.ride],
+      roof = this.ride ? (p.y + high + 0.25) * (1 - clamp((behind - l - 0.2) / 0.8, 0, 1)) : 0
+    cam.position.y = Math.max(0.62, roof, cam.position.y)
+    this.avatar.root.visible =
+      !this.ride && (w.studio.external || cam.position.distanceTo(new V(p.x, p.y + 1.4, p.z)) > 0.95)
     if (this.tiers) {
+      this.avatar.root.visible = true
       cam.position.copy(p).add(new V(4.7, 2.8, 3.5))
       cam.lookAt(p.x, p.y + 0.83, p.z)
     }

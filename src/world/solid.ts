@@ -1,8 +1,8 @@
 import * as T from 'three'
 import { blocks } from './ring'
 
-// Everything on the street that stops a walker or a vehicle, as upright boxes. `w` and
-// `l` are half the width and half the length.
+// Everything on the street that stops a walker, a vehicle or the camera, as upright
+// boxes. `w` and `l` are half the width and half the length.
 export type Solid = {
   x: number
   z: number
@@ -23,8 +23,8 @@ export const bodies: Body[] = [
   { w: 1.27, l: 2.42, high: 1.54 },
 ]
 
-const cells = new Map<string, { walls: Solid[] }>()
-/** Towers, shops and covered cars near a point. */
+const cells = new Map<string, { walls: Solid[]; views: Solid[] }>()
+/** Towers, shops and covered cars near a point: `walls` for bodies, `views` for the camera. */
 export function around(x: number, z: number) {
   const i = Math.round(x / 48),
     j = Math.round(z / 48),
@@ -36,8 +36,9 @@ export function around(x: number, z: number) {
     for (let b = j - 1; b <= j + 1; b++)
       for (const t of blocks(a, b)) towers.push({ x: t.x, z: t.z, w: t.w / 2, l: t.d / 2, high: t.h })
   // Keep the fifteen centimetres that shoulders and mirrors had from a tower before.
-  const walls = towers.map((t) => ({ ...t, w: t.w + 0.15, l: t.l + 0.15 }))
-  // The market street, with shops on both sides.
+  const walls = towers.map((t) => ({ ...t, w: t.w + 0.15, l: t.l + 0.15 })),
+    views = [...towers]
+  // The market street: shops on both sides, with canopies and house fronts above them.
   if (i >= -1 && i <= 2)
     for (let b = Math.max(-10, j - 1); b <= Math.min(10, j + 1); b++)
       for (const side of [-1, 1]) {
@@ -50,9 +51,10 @@ export function around(x: number, z: number) {
           high,
         })
         walls.push(box(6.6, 10.7, 11.5, 0, 4.5))
+        views.push(box(6.5, 10.7, 11.5, -9, 4.5), box(5.7, 7.1, 11.3, 2.65, 3.15), box(7.1, 10.7, 9.9, 4.4, 15))
         if (b % 2) walls.push({ x: 24 + side * 8.56, z: b * 48 + 15.27, w: 0.98, l: 2.3, high: 1.7 })
       }
-  const cell = { walls }
+  const cell = { walls, views }
   cells.set(key, cell)
   return cell
 }
@@ -126,4 +128,29 @@ export function advance(
   const freer = squeeze(to, heading, body, solids) < squeeze(from, before, body, solids)
   p.copy(freer ? to : from)
   return freer ? [] : undefined
+}
+
+/** How far a line gets before it meets a box, from 0 to 1. The camera needs some air around it. */
+export function reach(from: T.Vector3, way: T.Vector3, boxes: Solid[], air = 0.22) {
+  let free = 1
+  for (const s of boxes) {
+    let enter = 0,
+      leave = free
+    for (const [start, step, low, high] of [
+      [from.x, way.x, s.x - s.w - air, s.x + s.w + air],
+      [from.y, way.y, (s.low ?? -9) - air, s.high + air],
+      [from.z, way.z, s.z - s.l - air, s.z + s.l + air],
+    ]) {
+      if (Math.abs(step) < 1e-6) {
+        if (start <= low || start >= high) leave = -1
+        continue
+      }
+      const a = (low - start) / step,
+        b = (high - start) / step
+      enter = Math.max(enter, Math.min(a, b))
+      leave = Math.min(leave, Math.max(a, b))
+    }
+    if (enter < leave) free = enter
+  }
+  return free
 }
