@@ -43,19 +43,42 @@ export type Profile = typeof defaults
 export function unlocked(i: number) {
   return i < 6 || Number(read('survived', '0')) >= (i === 6 ? 3 : 6)
 }
+// No real name contains these, so they are caught anywhere in a word.
+const anywhere =
+  'fuck|bitch|bastard|asshole|arsehole|wanker|pussy|whore|faggot|nigger|nigga|chutiya|chutia|bhenchod|behenchod|bhosd|madarchod'
+// Real names do contain these (Harshit, Fukuda, Dickson, Peacock, Slutsky), so only
+// the word by itself counts, with the endings people add to it.
+const alone =
+  '(bull|dog|dip|holy|horse|oh)?shit(s|y|ty|ter|bag|face|head|hole)?|fuk(er|ing|off)?|dick(s|face|head)?|' +
+  'cock(s|head|sucker)?|cunt(s|face)?|prick(s)?|slut(s|ty)?|wank|ashole|rape|rapist|gandu|harami'
+// Letters may be stretched, as in "fuuuck". A double letter has to stay double, so
+// Niger is a country and not a slur.
+const stretch = (list: string) =>
+  list.replace(/([a-z])\1|[a-z]/g, (m, twin) => (twin ? twin + '{2,}' : m + '+'))
+const inside = new RegExp(stretch(anywhere) + '|चूतिया|मादरचोद|बहनचोद')
+// Rappe is a surname.
+const whole = new RegExp('^(?!rappe$)(' + stretch(anywhere + '|' + alone) + ')$')
+// Split up, as in "sh it". Only the strongest words, since Gan Du and Fu Kin are names.
+const split = new RegExp('^(' + stretch(anywhere + '|shit|dick|cunt') + ')$')
 export function filter(s: string) {
-  const flat = s
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/0/g, 'o')
-    .replace(/[1!]/g, 'i')
-    .replace(/[4@]/g, 'a')
-    .replace(/[5$]/g, 's')
-    .replace(/[^a-z\u0900-\u097f]/gu, '')
-    .replace(/(.)\1+/gu, '$1')
-  return /fuck|fuk|shit|bitch|bastard|dick|pussy|prick|motherfucker|asshole|ashole|slut|wanker|cunt|niger|chutiya|chutia|bhenchod|behenchod|bhosd|madarchod|चूतिया|मादरचोद|बहनचोद/.test(
-    flat,
-  )
+  // Look at the name as typed and as it will be saved, since saving drops symbols.
+  return [s, clean(s)].some((name) => {
+    const text = name
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/0/g, 'o')
+      .replace(/[1!]/g, 'i')
+      .replace(/3/g, 'e')
+      .replace(/[4@]/g, 'a')
+      .replace(/[5$]/g, 's')
+      .replace(/[^a-z\u0900-\u097f]+/gu, ' ')
+      // "f u c k" is one word with gaps in it.
+      .replace(/\b([a-z]) (?=[a-z]\b)/g, '$1')
+      .trim()
+    return text.split(' ').some((word) => inside.test(word) || whole.test(word)) ||
+      split.test(text.replace(/ /g, ''))
+  })
 }
 export function clean(s: string) {
   return s
