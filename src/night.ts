@@ -201,7 +201,8 @@ export class Night {
       .addScaledVector(dir, Math.min(limit, dir.y < -0.01 ? -cam.position.y / dir.y : 65))
     let nearest = limit,
       enemy: Foe | undefined
-    for (const e of this.foes) {
+    // A kill removes the zombie from the list, so step through a copy.
+    for (const e of [...this.foes]) {
       const center = e.o.position.clone().add(new V(0, e.big ? 2.53 : 1, 0)),
         dist = center.distanceTo(cam.position)
       if (
