@@ -375,7 +375,7 @@ export function roadModels(rides: Ride[], batches: T.InstancedMesh[], distant: T
             panel=position;
             if(abs(hub)>.01){
               #ifdef USE_INSTANCING
-                float roll=-clockTime*6.1/radius;
+                float roll=instanceMatrix[3].z*instanceMatrix[2].z/radius;
               #else
                 float roll=turnWheel;
               #endif

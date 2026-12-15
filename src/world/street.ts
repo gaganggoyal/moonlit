@@ -31,7 +31,10 @@ import {
 } from '../art'
 import { sign, glow, env } from '../city'
 import { session } from '../profile'
-import { at, district } from './ring'
+import { views } from '../views'
+import { district } from './ring'
+import { advance, around, bodies, settle, type Hit, type Solid } from './solid'
+import { Traffic, type Obstacle } from './traffic'
 import type { World } from './index'
 export const forward = (yaw: number) => new V(-Math.sin(yaw), 0, -Math.cos(yaw))
 export function tinted(g: T.Group, traffic = false) {
@@ -235,7 +238,7 @@ function vehicle(kind: number, detail = true) {
   }
   return { root, g, wipers, wheels, red }
 }
-function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], sources: Source[], feet: [number, number, number, number, number][]) {
+function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], traffic: Traffic, sources: Source[], feet: [number, number, number, number, number][]) {
   const r = random(123),
     data = Array.from({ length: 150 }, () => [r(), r(), r(), r()])
   const colors = [0xe78047, 0x0aa19e, 0xc53b46, 0xe7b929, 0x455481],
@@ -355,7 +358,8 @@ function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], sources: Sou
      #include <begin_vertex>
      if(axle!=0.){
       vec2 origin=vec2(.376,axle);
-      float a=-time*17.28;
+      // Rolled by the road, so that they stand still when the traffic does.
+      float a=instanceMatrix[3].z*instanceMatrix[2].z*2.833;
       transformed.yz=origin+mat2(cos(a),sin(a),-sin(a),cos(a))*(position.yz-origin);
      }
      local=transformed;
@@ -503,16 +507,11 @@ function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], sources: Sou
       put(walkers[far?2:cover?0:1],x,y,z,far?Math.atan2(cam.position.x-x,z0-z):angle,
           colors[Math.floor(a*5)],lean)
     }
-    for (let i = 0; i < [60, 45, 25][q]; i++) {
-      const dir = i % 2 ? 1 : -1
-      const z = z0 + ((Math.floor(i / 10) * 32 + dir * t * 6.1 - z0 + 30000 + (i % 5) * 9) % 192) - 96
-      const lane=x0+((i%5)-2)*48
-      const clearance=lane===24 ? clamp((13-Math.abs(z+(dir>0?8:0)))/5,0,1) : 0
-      const x=lane+dir*(3.48-1.035*clearance)
-      if (x < -660 || x > 442 || Math.abs(z) > 752 || (x < -388 && Math.abs(z) < 484)) continue
+    for (let i = 0; i < traffic.count; i++) {
+      const { x, z, dir, kind: type } = traffic.at(i, t, cam.position.x, z0)
+      if (!Traffic.shown(x, z)) continue
       const d = (x - cam.position.x) ** 2 + (z - cam.position.z) ** 2
       if(d>[113,99,85][q]**2)continue
-      const type=[3,1,2,3,4,1,3,3,1,2,3,4,1][i%13]
       const y=-depth(x,z)*.32, yaw=dir>0?Math.PI:0
       // Cull traffic obstructing the chase camera as it passes within arm's reach.
       const [width,height,length]=fleet[type].size
@@ -546,6 +545,10 @@ export class Street {
   heading = 0
   ride = 0
   walk = 0
+  traffic = new Traffic()
+  // Metres per second along the road, so that the drivers behind can follow.
+  along = 0
+  scraping = false
   avatar
   vehicles
   crowd
@@ -614,7 +617,7 @@ export class Street {
     const shops: Stall[] = []
     this.market = market(scene, shops)
     this.props = details(scene, shops)
-    this.crowd = crowd(scene, this.vehicles, this.sources, this.feet)
+    this.crowd = crowd(scene, this.vehicles, this.traffic, this.sources, this.feet)
     this.debris = new T.InstancedMesh(new T.BoxGeometry(0.38, 0.05, 0.18), surface(0x8a6547), 240)
     this.spray = new T.InstancedMesh(new T.PlaneGeometry(), new T.ShaderMaterial({
       blending:T.AdditiveBlending,transparent:true,depthWrite:false,
@@ -654,7 +657,8 @@ export class Street {
       v.root.rotation.set(0, 0, 0)
     })
     this.ride = 0
-    this.speed = this.heading = 0
+    this.speed = this.heading = this.along = 0
+    this.scraping = false
     this.p.set(24, 0, 6.8)
     this.tiers = mode === 'stairs' ? 0.001 : 0
     if (this.tiers) this.p.set(14.94, 32, 7)
@@ -667,16 +671,17 @@ export class Street {
   action() {
     if (this.tiers) return
     if (this.ride) {
-      const side = forward(this.heading + Math.PI * 0.5)
-      for (const offset of [-2.26, 2.26, -3.8, 3.8]) {
-        const q = this.p.clone().addScaledVector(side, offset)
-        if (!at(q.x, q.z)) {
+      // Step out on the right if there is room, then on the left, behind or in front.
+      const solids = this.solids(0)
+      for (const far of [2.26, 3, 3.8, 5])
+        for (const turn of [-0.5, 0.5, 1, 0, -0.75, 0.75, -0.25, 0.25]) {
+          const q = this.p.clone().addScaledVector(forward(this.heading + turn * Math.PI), far)
+          if (settle(q, undefined, bodies[0], solids)?.length !== 0) continue
           this.p.copy(q)
           this.ride = 0
           this.speed = 0
           return
         }
-      }
       return
     }
     const i = this.closest()
@@ -731,6 +736,90 @@ export class Street {
     }
     this.debris.instanceMatrix.needsUpdate = true
   }
+  /** What is solid around the player: walls, parked vehicles and the traffic. */
+  solids(ride = this.ride) {
+    const { x, z } = this.p,
+      list: Solid[] = [...around(x, z).walls]
+    this.vehicles.forEach((v, i) => {
+      const q = v.root.position
+      if (i + 1 !== ride) list.push({ ...bodies[i + 1], x: q.x, z: q.z, yaw: v.root.rotation.y })
+    })
+    for (let i = 0; i < this.traffic.count; i++) {
+      const car = this.traffic.at(i, this.world.t, x, z),
+        [w, high, l] = fleet[car.kind].size
+      if (Math.abs(car.x - x) < 20 && Math.abs(car.z - z) < 20 && Traffic.shown(car.x, car.z))
+        list.push({ x: car.x, z: car.z, w: w / 2, l: l / 2, high, speed: car.dir * this.traffic.pace[i] })
+    }
+    return list
+  }
+  /** Drive the others on. They wait for the player and for anything left on the road. */
+  drive(dt: number) {
+    const obstacles: Obstacle[] = []
+    const add = (ride: number, p: { x: number; z: number }, yaw: number, speed: number, room: number) => {
+      const { w, l } = bodies[ride],
+        sin = Math.sin(yaw),
+        cos = Math.cos(yaw)
+      if (!ride) return obstacles.push({ points: [[p.x, p.z]], r: w, speed, room })
+      // Points along both sides, closer together than the narrowest vehicle is wide.
+      const points = [-w, w].flatMap((a) =>
+        [-l, -l / 2, 0, l / 2, l].map((b) => [p.x + a * cos + b * sin, p.z - a * sin + b * cos] as [number, number]),
+      )
+      obstacles.push({ points, r: 0, speed, room })
+    }
+    this.vehicles.forEach((v, i) => {
+      if (i + 1 !== this.ride) add(i + 1, v.root.position, v.root.rotation.y, 0, 1.6)
+    })
+    // Drivers stop far enough back to stay clear of the camera behind the player.
+    if (this.tiers) {
+      if (this.tiers > 3.6) add(0, { x: 21, z: 6 }, 0, 0, 1.6)
+    } else add(this.ride, this.p, this.heading, this.along, this.ride ? 6.6 : 5.2)
+    this.traffic.step(dt, this.world.t, this.p.x, this.p.z, obstacles)
+  }
+  /** Turn and roll the ridden vehicle, and answer which way it points. */
+  steer(turn: number, dt: number, edge: number) {
+    const p = this.p,
+      body = bodies[this.ride],
+      solids = this.solids(),
+      was = this.heading,
+      steps = Math.max(1, Math.ceil((Math.abs(this.speed) * dt) / 0.4)),
+      hits: Hit[] = []
+    this.heading += turn
+    const dir = forward(this.heading),
+      sign = Math.sign(this.speed)
+    for (let n = 0; n < steps; n++) {
+      const from = p.clone(),
+        before = n ? this.heading : was
+      const touched = advance(p, dir.clone().multiplyScalar((this.speed * dt) / steps), body, solids, this.heading, before)
+      if (touched && Math.abs(p.z) < 764 && Math.abs(p.x) < edge) {
+        hits.push(...touched)
+        continue
+      }
+      // Wedged in, or at the end of the map.
+      p.copy(from)
+      this.heading = before
+      this.speed *= -0.28
+      return forward(this.heading)
+    }
+    let square = 0,
+      pace = 0
+    for (const hit of hits) {
+      const c = -(dir.x * hit.x + dir.z * hit.z) * sign
+      if (c <= square) continue
+      square = c
+      pace = Math.max(0, (hit.with.speed ?? 0) * dir.z * sign)
+    }
+    const v = Math.abs(this.speed)
+    if (square > 0.75) {
+      // Straight into it: bounce back, less so if it was driving the same way.
+      if (v > pace) this.speed = sign * (pace - 0.28 * (v - pace))
+      if (Math.abs(this.speed) < 0.3) this.speed = 0
+    } else if (square > 0.05) {
+      // At an angle: lose speed once and then scrape along.
+      this.speed *= this.scraping ? Math.exp(-3 * square * dt) : 1 - square * square
+    }
+    this.scraping = square > 0.05
+    return dir
+  }
   tick(dt: number) {
     const w = this.world,
       p = this.p,
@@ -741,7 +830,11 @@ export class Street {
     const gas = clamp(this.ride ? input.throttle : input.forward, -1, 1),
       turn = clamp(-(this.ride ? input.turn : input.manualTurn), -1, 1)
     const depthHere = depth(p.x, p.z),
-      sea = w.sea
+      sea = w.sea,
+      z0 = p.z
+    const { mode, take } = w.studio
+    this.traffic.fixed = mode === 'idle' ? 0 : (take.cars ??= this.traffic.count)
+    if (!views.still) this.drive(dt)
     sea.motion.set(0, 0, 0, 0)
     this.spray.visible = false
     if (this.tiers) {
@@ -762,12 +855,7 @@ export class Street {
       const top = boat ? 10 + depthHere * 16 : (this.ride === 2 ? 12 : 19) * (1 - depthHere * 0.72)
       this.speed +=
         (gas * top * (gas < 0 ? 0.48 : 1) - this.speed) * (1 - Math.exp(-dt * (input.braking ? 9 : 1.41)))
-      this.heading += turn * dt * 1.55 * clamp(this.speed / 5, -1, 1)
-      const dir = forward(this.heading),
-        next = p.clone().addScaledVector(dir, this.speed * dt)
-      if (!at(next.x, next.z, 1.6) && Math.abs(next.z) < 764 && Math.abs(next.x) < (boat ? 645 : 440))
-        p.copy(next)
-      else this.speed *= -0.28
+      const dir = this.steer(turn * dt * 1.55 * clamp(this.speed / 5, -1, 1), dt, boat ? 645 : 440)
       p.y = boat ? -0.24 + Math.sin(t * 2.6) * 0.072 : -depthHere * 0.64
       v.root.position.copy(p)
       v.root.rotation.set(
@@ -809,12 +897,12 @@ export class Street {
         .applyAxisAngle(new V(0, 1, 0), w.yaw)
         .clampLength(0, 1)
         .multiplyScalar(dt * (input.running || k('ShiftLeft') ? 8 : 4.4) * (1 - 0.46 * depthHere))
-      if (!at(p.x + v.x, p.z)) p.x += v.x
-      if (!at(p.x, p.z + v.z)) p.z += v.z
+      advance(p, v, bodies[0], this.solids())
       p.x = clamp(p.x, -715, 447)
       p.z = clamp(p.z, -760, 760)
       p.y = -depthHere
     }
+    this.along = dt > 0 ? (p.z - z0) / dt : 0
     this.avatar.root.visible = !this.ride
     this.avatar.root.position.copy(p)
     this.avatar.root.rotation.y = this.heading

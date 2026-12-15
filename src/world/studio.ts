@@ -7,7 +7,7 @@ import { weather } from '../weather'
 type Pilot = { keys: Set<string>; stick: T.Vector2; yaw: number; pitch: number }
 type Input = [string[], string[], number, number, number, number]
 type Key = [number[], number[]]
-type Take = { zone: string; seed: number; frames: Input[]; watch: boolean }
+type Take = { zone: string; seed: number; frames: Input[]; watch: boolean; cars?: number }
 const panel = document.createElement('section')
 panel.id = 'studio'
 panel.hidden = true

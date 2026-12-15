@@ -72,6 +72,7 @@ export class World {
   }
   enter(mode: string) {
     this.street.delivery.reset()
+    this.street.traffic.reset()
     if (!flying(mode)) this.airspace.leave()
     haze.value = 0
     this.t = 0
