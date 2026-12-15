@@ -299,7 +299,7 @@ export function Panels() {
         )}
         {[
           'Second wind · +30 max HP and heal',
-          'Heavy hitter · +35% base damage',
+          'Heavy hitter · +50% base damage',
           'Quick hands · 32% faster reloads',
         ].map((v, i) => (
           <button key={v} onClick={() => session.choose(i)}>

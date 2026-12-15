@@ -93,7 +93,9 @@ export class Night {
       this.max += 30
       this.hp = this.max
     }
-    if (i === 1) this.power += 0.35
+    // Walkers have 3 health in waves 4 to 7. Half as much again drops them in two
+    // rifle shots instead of three. At +35% it took the same three shots.
+    if (i === 1) this.power += 0.5
     if (i === 2) this.speed *= 1.32
     session.show('play')
   }
