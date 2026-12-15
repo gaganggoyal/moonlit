@@ -2,14 +2,19 @@ import assert from 'node:assert/strict'
 export default async p=>{
  const hold=async(code,seconds)=>{await p.keyboard.down(code);await p.waitForTimeout(seconds*1000);await p.keyboard.up(code)}
  const get=async text=>p.getByText(text,{exact:false}).first().waitFor({timeout:3800})
+ // Walk forward and to the right, around whatever is in the way, until F offers the vehicle.
+ const walkTo=async name=>{
+  const offered=async()=>(await p.locator('#help').innerText()).includes('Enter '+name)
+  for(let i=0;i<20&&!await offered();i++){await hold('w',.5);await hold('d',.4)}
+  assert(await offered(),name+' not reached')
+ }
  await p.waitForTimeout(580)
- await hold('d',1.08)
- await hold('w',2.88)
+ await walkTo('Auto-rickshaw')
  await p.keyboard.press('f')
  await get('AUTO-RICKSHAW')
  await p.screenshot({path:'captures/11-auto.png'})
  await p.keyboard.press('f')
- await hold('w',2.4)
+ await walkTo('Rescue boat')
  await p.keyboard.press('f')
  await get('RESCUE BOAT')
  await hold('w',1.2)

@@ -119,6 +119,8 @@ The playable files in dist have no package install step. The source uses Vite, T
 
 Use npm run dev to work on the source, npm run build to type-check and rebuild, and node checks/motion.mjs for movement checks. The optional browser checks need Playwright Core and installed Google Chrome. Set PLAYWRIGHT_CORE to an installed package directory if needed. With the packaged game running on port 4173, run sh checks/local.sh presets to sample each preset or sh checks/local.sh release for onboarding, touch and load failures. The ten-wave accelerated trial is development-only. With the dev server on port 5173, use PORT=5173 sh checks/local.sh 06-endless 'skip&trial' 400 night.
 
+After every change, run `node checks/fixes.mjs` with the dev server on port 5173, or put `PORT=...` in front of it for another port. It tests the eight bugs that were fixed after the first version and takes a minute or two. Every line has to say PASS.
+
 For the hands-free tests, run `node checks/hands-unit.mjs`. With the game running on port 4173, try `sh checks/local.sh packaged hf-privacy 'mode=street&skip' 100 hands` and repeat with `hf-phone`, `hf-missing`, `hf-bench-drive-High` or `hf-bench-drive-Low`. For a reproducible performance test, include the matching quality and the study flag in the URL as described in PERFORMANCE.md. The harness uses a canvas stream and simulated speech events. It never needs your real camera or microphone.
 
 All checks use a temporary browser context. The automatic test player is excluded from the packaged game. All rendering and audio synthesis run locally. Game assets are local. There are no ads or analytics. The optional voice commands use the browser speech service.

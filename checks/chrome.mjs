@@ -44,7 +44,9 @@ try {
     // Emscripten routes MediaPipe's native INFO and WARNING lines to stderr.
     const nativeNote=test==='hands' && /^(?:[WI]\d{4} |INFO: Created TensorFlow Lite)/.test(m.text())
     const corruptFixture = phase==='hf-missing' && m.text().includes('Unable to open zip archive')
-    if (m.type() === 'error' && !nativeNote && !corruptFixture) {
+    // This check cuts a download off itself.
+    const cutFixture = test==='upgrade-qa' && m.text().includes('net::ERR_FAILED')
+    if (m.type() === 'error' && !nativeNote && !corruptFixture && !cutFixture) {
       errors.push(m.text())
       console.log('Chrome error',m.text())
     }
