@@ -1,50 +1,53 @@
 import { session } from '../profile'
 import { type GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
-import { assetFailure, bounded, local } from '../assets'
+import { decoderKit, decoders, patient, stream } from '../files'
 
-// One local decoder pool per batch. Only attach a scene after the timeout race
-// succeeds, so a late decoder can never replace a fallback after a failed load.
-export function modelBatch() {
-  const decoder = new DRACOLoader()
+// One decoder pool for every model that is arriving. Its workers hold a lot of
+// memory, so it closes after a few quiet seconds and opens again when needed.
+let draco: DRACOLoader | undefined,
+  using = 0,
+  closing = 0
+async function open(file: Blob) {
+  await decoderKit('draco')
+  const bytes = await file.arrayBuffer()
+  clearTimeout(closing)
+  using++
+  draco ??= new DRACOLoader(decoders)
     .setDecoderPath('./assets/draco/')
     .setDecoderConfig({ type: 'wasm' })
-    .setWorkerLimit(2)
-  const loader = new GLTFLoader().setDRACOLoader(decoder)
-  let pending = 0
-  return (id: string, apply: (file: GLTF) => void) => {
-    const name = id + '.glb'
-    pending++
-    return bounded(
-      name,
-      local('models/' + name)
-        .then((r) => r.arrayBuffer())
-        .then((bytes) => loader.parseAsync(bytes, './assets/models/')),
-      11000,
+    .setWorkerLimit(4)
+  try {
+    return await patient(
+      new GLTFLoader(decoders).setDRACOLoader(draco).parseAsync(bytes, './assets/models/'),
     )
-      .then(apply)
-      .catch((error) => assetFailure(name, error))
-      .finally(() => {
-        if (!--pending) decoder.dispose()
-      })
+  } finally {
+    if (!--using) {
+      closing = window.setTimeout(() => {
+        draco?.dispose()
+        draco = undefined
+      }, 5000)
+    }
   }
+}
+export function loadModel(id: string, apply: (file: GLTF) => void) {
+  return stream('models/' + id + '.glb', open, apply)
 }
 
 // Start with the small files on every preset. Low never requests the detailed
-// set unless the player later turns quality up. Each batch owns its workers.
-export function streamLevels(loadLevel: (low: boolean, load: ReturnType<typeof modelBatch>) => void) {
+// set unless the player later turns quality up.
+export function streamLevels(loadLevel: (low: boolean, load: typeof loadModel) => void) {
   let small = false, full = false
   return () => {
     const needFull = !full && session.active !== 'Low'
     if (small && !needFull) return
-    const load = modelBatch()
     if (!small) {
       small = true
-      loadLevel(true, load)
+      loadLevel(true, loadModel)
     }
     if (needFull) {
       full = true
-      loadLevel(false, load)
+      loadLevel(false, loadModel)
     }
   }
 }

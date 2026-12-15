@@ -140,15 +140,23 @@
       const boot = document.getElementById('boot'),
         label = document.getElementById('label'),
         actions = document.getElementById('recover')
+      // Answers false if the 3D game must not start any more.
       window.step = (name, progress = 1) => {
-        if (failed) return
+        if (failed) return false
         clearTimeout(timer)
         boot.hidden = !name
         stage = name
         label.textContent = name
         actions.textContent = ''
         document.querySelector('progress').value = progress
-        if (name) timer = setTimeout(() => window.fail(name), 12000)
+        if (name) timer = setTimeout(() => window.late(name), 12000)
+        return true
+      }
+      // Slow is not broken. Offer a way out, but let the next stage carry on as usual.
+      window.late = (name) => {
+        label.textContent = name && 'Still loading: ' + name + '. Wait a little longer, or choose:'
+        actions.textContent = ''
+        if (name) offer()
       }
       window.fail = (name) => {
         failed = true
@@ -159,6 +167,9 @@
         label.textContent =
           'Stopped at ' + name + '. Retry with reduced graphics or play the offline backup.'
         actions.textContent = ''
+        offer()
+      }
+      function offer() {
         for (const [text, fn] of [
           [
             'Retry safe mode',
@@ -176,6 +187,8 @@
         }
       }
       function backup() {
+        failed = true
+        clearTimeout(timer)
         const c = document.getElementById('fallback'),
           ctx = c.getContext('2d')
         c.hidden = false
@@ -260,7 +273,7 @@
       window.addEventListener('error', (e) => {
         if (stage && e.message) window.fail(stage)
       })
-      window.menuDeadline = setTimeout(() => window.fail('Start menu'), 12000)
+      window.menuDeadline = setTimeout(() => window.late('Start menu'), 12000)
     </script>
     <script type="module" src="/src/launch.ts"></script>
   </body>

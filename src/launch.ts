@@ -4,17 +4,17 @@ const menu = document.querySelector<HTMLElement>('#start-menu')!
 const progress = document.querySelector('progress')!
 let starting = false
 function startGame() {
-  if (starting) return
+  if (starting || !window.step('3D game files', 1)) return
   starting = true
   menu.hidden = true
   progress.hidden = false
-  window.step('3D game files', 1)
   import('./main').catch((error) => {
     console.error(error)
     window.fail('3D game files')
   })
 }
 clearTimeout(window.menuDeadline)
+window.late('')
 button.addEventListener('click', startGame)
 document.querySelector('#start-route')!.addEventListener('click', () => {
   if (starting) return

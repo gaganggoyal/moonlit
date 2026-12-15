@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { modelBatch, streamLevels, useLow } from './models'
+import { loadModel, streamLevels, useLow } from './models'
 import { albedo, damp } from '../assets'
 import { session } from '../profile'
 import { V } from '../art'
@@ -158,11 +158,10 @@ export function details(scene: T.Scene, shops: Stall[]) {
     }
     if (vehicle && pieces.length) scooter[low ? 'far' : 'near'] = true
   }
-  const load = modelBatch()
   for (const id of Object.keys(props)) {
     if (id === 'scooter') continue
     const district = ['bicycle', 'bus_stop', 'traffic_cone'].includes(id)
-    load((district ? 'district/' : 'props/') + id, (file) => install(id, file))
+    loadModel((district ? 'district/' : 'props/') + id, (file) => install(id, file))
   }
   const prepare = streamLevels((low, load) => {
     if (props.scooter) {

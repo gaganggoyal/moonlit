@@ -1,4 +1,4 @@
-import { modelBatch } from './world/models'
+import { loadModel } from './world/models'
 import { lighting, atlas, albedo } from './assets'
 import { session } from './profile'
 import * as T from 'three'
@@ -312,7 +312,7 @@ export function decorate(scene: T.Scene) {
       for (let i = 0; i < 10; i++) cyl(tank, gunmetal, x, h + 0.3 + i * 0.29, z, 1.53, 0.046)
       cyl(tank, black, x, h + 3.09, z, 0.58, 0.28, 1.5)
       bake(tank)
-      modelBatch()('district/water_tank', ({scene: model}) => {
+      loadModel('district/water_tank', ({scene: model}) => {
         const bounds = new T.Box3().setFromObject(model)
         const scale = 3.59 / (bounds.max.y - bounds.min.y)
         model.scale.setScalar(scale)

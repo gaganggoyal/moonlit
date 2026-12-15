@@ -16,7 +16,8 @@ import './navigation.css'
 declare global {
   interface Window {
     menuDeadline: number
-    step: (s: string, progress?: number) => void
+    step: (s: string, progress?: number) => boolean
+    late: (s: string) => void
     fail: (s: string) => void
   }
 }
@@ -79,6 +80,7 @@ const note = document.createElement('div')
 note.id = 'notice'
 document.body.append(note)
 physics().then((engine) => {
-  window.step('WebGL 2', 3)
+  // The player may have picked the 2D backup while this was loading.
+  if (!window.step('WebGL 2', 3)) return
   createRoot(document.getElementById('root')!).render(<Game engine={engine} />)
 })
