@@ -763,8 +763,8 @@ export class Street {
         sin = Math.sin(yaw),
         cos = Math.cos(yaw)
       if (!ride) return obstacles.push({ points: [[p.x, p.z]], r: w, speed, room })
-      // Points along both sides, closer together than the narrowest vehicle is wide.
-      const points = [-w, w].flatMap((a) =>
+      // Points closer together than the narrowest vehicle is wide, or it fits in between.
+      const points = [-w, 0, w].flatMap((a) =>
         [-l, -l / 2, 0, l / 2, l].map((b) => [p.x + a * cos + b * sin, p.z - a * sin + b * cos] as [number, number]),
       )
       obstacles.push({ points, r: 0, speed, room })
