@@ -92,6 +92,13 @@ export function performanceManager(
     samples = 0,
     auto = choice === 'Auto',
     hold = 0
+  // Slow and smooth seconds in a row, and how many smooth ones earn a step up.
+  let slow = 0,
+    smooth = 0,
+    patience = 5,
+    climbed = false,
+    frozen = false,
+    zone = session.zone
   let warm = 0,
     clock = 0,
     frames = 0,
@@ -114,6 +121,9 @@ export function performanceManager(
     session.active = q
     if (!safe) lighting(gl)
     hold = 2
+    slow = smooth = 0
+    patience = 5
+    climbed = false
   }
   session.setQuality = (v) => {
     if (safe) return
@@ -125,6 +135,32 @@ export function performanceManager(
   }
   session.quality = choice
   select(choice)
+  // Lower the resolution after two slow seconds in a row and raise it again once the
+  // game runs smoothly. A step up that does not last doubles the wait for the next.
+  function adapt(fps: number) {
+    if (fps < (q === 'Low' ? 29 : 56)) {
+      smooth = 0
+      if (++slow < 2 || scale <= set.scale * 0.72) return
+      scale *= 0.91
+      if (climbed) patience = Math.min(160, patience * 2)
+      climbed = false
+      slow = 0
+      hold = 2
+      return
+    }
+    slow = 0
+    smooth++
+    if (climbed && smooth >= 30) {
+      climbed = false
+      patience = 5
+    }
+    if (scale < set.scale && smooth >= patience) {
+      scale = Math.min(set.scale, scale / 0.91)
+      climbed = true
+      smooth = 0
+      hold = 1
+    }
+  }
   const bench = params.has('bench')
   return {
     begin() {
@@ -184,19 +220,28 @@ export function performanceManager(
           console.log('Chrome benchmark', label.dataset.bench)
         }
       }
+      // Arriving somewhere or returning to the tab freezes a frame. That is loading
+      // and not drawing speed, so drop it and let the scene settle. Long frames one
+      // after another are a slow machine, and those do count.
+      const freeze = dt > 0.25 && !frozen
+      frozen = dt > 0.25
+      if (freeze || zone !== session.zone) {
+        zone = session.zone
+        elapsed = samples = 0
+        hold = 2
+      }
       if (elapsed >= 1) {
         const fps = samples / elapsed
         label.textContent = q.toUpperCase() + '   ' + fps.toFixed(1) + ' FPS'
         label.hidden = !session.fps && !bench
-        if (auto && warm > 3) {
+        // Files that are still arriving also cost frames. Give them ten seconds.
+        const loading = warm < 10 && document.body.dataset.assets === 'pending'
+        if (hold > 0) hold--
+        else if (auto && warm > 3 && !loading) {
           const desired = fps < 34 ? 'Low' : fps < 53 ? 'Medium' : small ? 'Medium' : 'High'
           if (q !== desired) select(desired)
           auto = false
-        } else if (hold > 0) hold--
-        else if (!params.has('study') && fps < (q === 'Low' ? 29 : 56) && scale > set.scale * 0.72) {
-          scale *= 0.91
-          hold = 2
-        }
+        } else if (!params.has('study') && !auto) adapt(fps)
         elapsed = samples = 0
       }
     },
