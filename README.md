@@ -76,7 +76,7 @@ Press Escape or tap Pause. Pick a destination. Returning to Rooftop 7 resumes th
 |---|---|
 | City survey | C switches between orbit and manual flight. Drag to look. WASD moves, Space climbs, Q descends and Shift speeds up. |
 | Roof stairs | Hold W to descend. At street level, walk toward the car, auto or boat. |
-| Flooded streets | Drive through the pharmacy and North Shelter rings to complete Street rescue. F enters or exits a vehicle. WASD drives and Space brakes. |
+| Flooded streets | Drive through the pharmacy and North Shelter rings to complete Street rescue. F enters or exits a vehicle. WASD drives and Space brakes. Vehicles and shops are solid. The traffic stops for you. |
 | Helicopter | Space and Shift change altitude. W and S fly forward and back, A and D turn, Q and E move sideways. Follow the bearing to a raft. Hover within 4.5 m horizontally, lower than 28 m above it, then press F to winch. L toggles the lamp, H aligns the camera and C cycles views. |
 | Varuna jet or Nimbus plane | Takeoff starts assisted. C cycles six views. W and S pitch down and up. A and D bank. Using pitch or bank takes manual control. Shift adds power, Space reduces it. G operates the gear and R restarts. Walk inside with W and S in cabin view. |
 | Ash Run | Use the helicopter controls to lift five groups in 210 seconds. Keep an eye on temperature and ash. Move away from the plume to recover power. R retries. Low disables the inset camera. |
@@ -85,7 +85,7 @@ Press Escape or tap Pause. Pick a destination. Returning to Rooftop 7 resumes th
 
 B opens the studio, then B hides or restores its panel. Escape exits it. Use the speed slider for slow motion or pause at zero. Choose Free to fly a separate camera. Drag the view, use WASD, Q and E, and hold Shift for speed. The focus slider sets distance in metres, with zero for deep focus. The PNG button renders a landscape image at 3840 × 2160. P saves a clean view at the current resolution.
 
-Add four to eight camera keys and preview an eight-second curved path. Save path downloads the camera points as JSON. Restart + record starts a fresh take at the current destination. It replaces the saved take after 20 simulation seconds or when you press Stop. On the rooftop this reloads the game. Select another angle and press Replay. Each recorded frame advances the simulation by 1/60 of a second. Slower computers can take longer to play a take. The latest input recording stays in the browser. Remote pilots are outside the replay.
+Add four to eight camera keys and preview an eight-second curved path. Save path downloads the camera points as JSON. Restart + record starts a fresh take at the current destination. It replaces the saved take after 20 simulation seconds or when you press Stop. On the rooftop this reloads the game. Select another angle and press Replay. Each recorded frame advances the simulation by 1/60 of a second. Slower computers can take longer to play a take. A take remembers how much traffic it was recorded with, so it replays the same at another graphics level. The latest input recording stays in the browser. Remote pilots are outside the replay.
 
 ## Fly with friends
 
@@ -97,7 +97,7 @@ To host on a trusted private network, set HOST to the local network address of t
 
 Press **F8** during play to toggle the diagnostics panel. On some Mac keyboards use **Fn + F8**. It shows the preset, frames per second, draw calls, triangles, live texture count and an estimate of GPU texture storage in MiB. Counts include additional rendering passes. On the rooftop it also draws Rapier collider outlines. Other destinations use their own movement systems. Safe mode uses the local collision fallback.
 
-To repeat a test, open the [street benchmark](http://127.0.0.1:4173/?mode=street&skip&quality=Low&bench) or the [rooftop benchmark](http://127.0.0.1:4173/?mode=roof&skip&quality=Low&bench). Replace Low in the address with Medium or High. Keep the tab in front. Results print in the browser console after two seconds of warm-up and a twelve-second sample. Auto resolution can lower the internal render size. The measurement includes mipmaps and compressed blocks in tracked WebGL textures. Driver memory, geometry, framebuffers without texture storage and the browser itself are outside that estimate.
+To repeat a test, open the [street benchmark](http://127.0.0.1:4173/?mode=street&skip&quality=Low&bench) or the [rooftop benchmark](http://127.0.0.1:4173/?mode=roof&skip&quality=Low&bench). Replace Low in the address with Medium or High. Keep the tab in front. Results print in the browser console after two seconds of warm-up and a twelve-second sample. Auto resolution lowers the internal render size after two slow seconds in a row and raises it again when the game runs smoothly. The measurement includes mipmaps and compressed blocks in tracked WebGL textures. Driver memory, geometry, framebuffers without texture storage and the browser itself are outside that estimate.
 
 ## Visual review
 
@@ -107,11 +107,11 @@ The street uses 11 material sets, local HDR lighting and 44 Draco prop models. O
 
 The game loads local Basis Universal KTX2 files with separate albedo, normal and packed occlusion, roughness and metalness maps. High uses night_city_1k.hdr, Medium uses city_512.exr and Low uses night_512.exr. All are local. The game menu loads the 3D engine only when you press Start. Direct links to play, safe mode and benchmark views start immediately.
 
-High renders a half-resolution street reflection and a local shadow. Medium and Low use the sky for reflections on the roadway. In Auto the opening frame rate selects the initial preset. Optional art loads in the background with timed fallbacks. If a sky is missing the renderer tries a smaller local EXR. A missing prop leaves its spot empty. If a traffic model fails, the game shows its filename and keeps the original vehicle or walker available.
+High renders a half-resolution street reflection and a local shadow. Medium and Low use the sky for reflections on the roadway. In Auto the opening frame rate selects the initial preset. Optional art loads in the background, six files at a time. A download that drops or goes silent is tried again until it arrives. "Loading detail" shows the progress on a slow connection, and "Reduced detail" names a file that is missing or broken. If a sky is missing the renderer tries a smaller local EXR. A missing prop leaves its spot empty. If a traffic model fails, the game shows its filename and keeps the original vehicle or walker available.
 
 ## Recovery
 
-If physics fails or takes over 3.8 seconds, the game switches to JavaScript collisions. A startup step taking 12 seconds brings up its name, a safe retry and a self-contained 2D backup. [Safe mode](http://127.0.0.1:4173/?safe=1) uses reduced graphics and JavaScript physics. The backup is a short tap game. The full rooftop requires WebGL 2.
+If physics fails or takes over 3.8 seconds, the game switches to JavaScript collisions. A startup step taking 12 seconds brings up its name, a safe retry and a self-contained 2D backup. Loading carries on behind them, and the game still starts when it is ready. [Safe mode](http://127.0.0.1:4173/?safe=1) uses reduced graphics and JavaScript physics. The backup is a short tap game. The full rooftop requires WebGL 2.
 
 ## Project and checks
 
