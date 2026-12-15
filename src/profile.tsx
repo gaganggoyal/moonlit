@@ -46,12 +46,15 @@ export function unlocked(i: number) {
 }
 // No real name contains these, so they are caught anywhere in a word.
 const anywhere =
-  'fuck|bitch|bastard|asshole|arsehole|wanker|pussy|whore|faggot|nigger|nigga|chutiya|chutia|bhenchod|behenchod|bhosd|madarchod'
+  'fuck|bitch|bastard|asshole|arsehole|wanker|pussy|whore|faggot|nigger|nigga|' +
+  'chutiya|chutia|bhenchod|behenchod|benchod|bhosd|madarchod|maderchod'
 // Real names do contain these (Harshit, Fukuda, Dickson, Peacock, Slutsky), so only
-// the word by itself counts, with the endings people add to it.
+// the word by itself counts, with the endings people add to it. Randi and Lund are
+// names elsewhere, but here everybody reads them as Hindi swear words.
 const alone =
   '(bull|dog|dip|holy|horse|oh)?shit(s|y|ty|ter|bag|face|head|hole)?|fuk(er|ing|off)?|dick(s|face|head)?|' +
-  'cock(s|head|sucker)?|cunt(s|face)?|prick(s)?|slut(s|ty)?|wank|ashole|rape|rapist|gandu|harami'
+  'cock(s|head|sucker)?|cunt(s|face)?|prick(s)?|slut(s|ty)?|wank|ashole|rape|rapist|' +
+  'gandu|gaand|harami|randi|lund|lawda|lavda|bhadwa|bhadwe|bsdk'
 // Letters may be stretched, as in "fuuuck". A double letter has to stay double, so
 // Niger is a country and not a slur.
 const stretch = (list: string) =>
