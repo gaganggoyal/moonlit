@@ -1,5 +1,28 @@
 # Monsoon Night performance audit
 
+## Astra Next release measurements
+
+Chrome on this Mac, uncapped Metal rendering, 1440×810 viewport, device scale 1. Each destination started in a fresh browser context on a local relay. The game sampled a 12-second opening after two seconds of warm-up. FPS is the mean. Draw calls, triangles and tracked WebGL texture storage are peaks. Download MB counts encoded response bodies including the document, excluding headers. Later travel and optional hands-free files are outside the sample. Each arrow goes from the original local build to the new release. The final two columns describe the new release.
+
+| Destination | Preset | Buffer | FPS | Draw calls | MB | Files | Triangles | Texture MiB |
+|---|---|---|---|---|---|---|---|---|
+| Rooftop 7 | High | 1440×810 | 166.1 → 177.4 | 218 → 187 | 9.47 → 6.29 | 32 → 32 | 218,177 | 94 |
+| Fire stairs | High | 1440×810 | 220.3 → 233.3 | 132 → 134 | 22.75 → 18.78 | 118 → 116 | 349,796 | 128.1 |
+| Street rescue | High | 1440×810 | 126.2 → 122.9 | 252 → 256 | 22.75 → 18.78 | 118 → 116 | 795,822 | 211.5 |
+| City survey | High | 1440×810 | 225.0 → 253.0 | 89 → 60 | 22.75 → 4.22 | 118 → 21 | 297,994 | 73.6 |
+| Helicopter | High | 1440×810 | 164.8 → 196.5 | 223 → 229 | 22.75 → 15.08 | 118 → 109 | 540,316 | 155.4 |
+| Varuna jet | High | 1440×810 | 147.9 → 166.5 | 185 → 187 | 22.75 → 4.22 | 118 → 21 | 555,592 | 75.4 |
+| Nimbus plane | High | 1440×810 | 175.7 → 179.2 | 168 → 168 | 22.75 → 4.22 | 118 → 21 | 554,148 | 75.4 |
+| Ash Run | High | 1440×810 | 142.6 → 159.5 | 188 → 188 | 22.75 → 2.27 | 118 → 10 | 502,297 | 58.5 |
+| Street rescue | Medium | 1216×684 | 182.4 → 195.2 | 156 → 206 | 21.23 → 17.50 | 118 → 116 | 530,905 | 182.7 |
+| Street rescue | Low | 960×540 | 292.5 → 332.7 | 136 → 138 | 18.70 → 14.97 | 107 → 105 | 218,864 | 124.4 |
+
+Street High varied across runs. In the full sweep it fell from 126.2 to 122.9 FPS. Two additional comparisons of the saved original and the release, with run order reversed for the second pair, measured 129.2 → 133.0 and 125.1 → 131.8 FPS. Medium measured 215.7 → 222.3 in the repeat and Low 350.1 → 367.1. The repeats put High and Low above the brief’s 130 and 330 FPS references. Medium kept the wet-road reflections well above 60 FPS but fell short of 225 FPS. These samples cannot guarantee the same rate in every part of a route.
+
+Across the release sweep the highest readings were 256 draw calls, 795,822 triangles and 211.5 MiB of textures. All were inside the stated limits. Every destination transferred fewer bytes. Ash Run had the largest drop, from 22.75 to 2.27 MB.
+
+To repeat the release sample with the local relay running, use `PORT=4173 node checks/next.mjs sample bench` from the source folder. The earlier audits below refer to previous builds.
+
 ## Hands-Free Mode
 
 The updated production build totals **52,377,379 bytes**. The optional gesture runtime, model, worker and two WebAssembly variants account for 27,815,471 bytes. The menu and standard game request none of these files. The gesture worker selects a single WebAssembly variant after camera opt-in.
