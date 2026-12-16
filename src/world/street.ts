@@ -966,7 +966,7 @@ export class Street {
             : this.delivery.stage === 3 ? 'Mission complete · Free roam' : 'Follow the gold marker'
     w.info(
       district(p.x, p.z),
-      roadNames[this.ride].toUpperCase() +
+      this.tiers ? Math.ceil(p.y) + ' M ABOVE STREET' : roadNames[this.ride].toUpperCase() +
         '   /   ' +
         (this.ride ? Math.round(Math.abs(this.speed) * 3.6) + ' KM/H   ·   ' : '') +
         Math.round(depthHere * 100) +
