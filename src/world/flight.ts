@@ -275,6 +275,11 @@ export class Flight {
   rings: T.Mesh[] = []
   index = 0
   passed = 0
+  elapsed = 0
+  penalty = 0
+  checkpoint = -1
+  airborne = false
+  crashNotice = 0
   p = new V()
   yaw = 0
   roll = 0
@@ -339,6 +344,9 @@ export class Flight {
     this.model = w.mode === 'plane' ? this.plane : this.jet
     this.range.root.visible = this.range.valley.visible = true
     this.p.set(-480, 2.98, 296)
+    this.elapsed = this.penalty = this.crashNotice = 0
+    this.checkpoint = -1
+    this.airborne = false
     this.throttle = 0.95
     this.yaw = this.pitch = this.roll = this.passed = this.index = this.walk = this.speed = 0
     this.gear = 1
@@ -373,6 +381,8 @@ export class Flight {
       cam = w.camera,
       p = this.p,
       small = m === this.plane
+    this.elapsed += dt
+    this.crashNotice -= dt
     const k = (s: string) => +w.keys.has(s),
       pitch = -input.manualForward + k('ArrowDown') - k('ArrowUp'),
       roll = -input.turn
@@ -402,7 +412,27 @@ export class Flight {
     p.addScaledVector(forward(this.yaw), this.speed * dt * Math.cos(this.pitch))
     p.y += dt * (Math.sin(this.pitch) * this.speed - (stall ? 7 : 0))
     const ground = Math.max(0, height(p.x, p.z), at(p.x, p.z))
-    p.y = clamp(p.y, ground + (small ? 2.32 : 2.97), 1580)
+    const floor = ground + (small ? 2.32 : 2.97)
+    if (p.y > floor + 4) this.airborne = true
+    const runway = Math.abs(p.x + 480) < 23 && Math.abs(p.z) < 390
+    if (p.y <= floor && (this.airborne || !runway || this.pitch < -.18)) {
+      const elapsed = this.elapsed, penalty = this.penalty + 15
+      if (this.checkpoint < 0) this.enter()
+      else {
+        p.copy(this.rings[this.checkpoint].position)
+        this.index = this.checkpoint + 1
+        this.roll = this.pitch = this.yaw = 0
+        this.speed = small ? 76 : 112
+        this.throttle = .95
+        this.assist = true
+      }
+      this.elapsed = elapsed
+      this.penalty = penalty
+      this.crashNotice = 3
+      w.keys.clear()
+      w.stick.set(0, 0)
+      w.audio.boom()
+    } else p.y = clamp(p.y, floor, 1580)
     if (this.assist) this.gear = p.y < 100 ? 1 : 0
     const root = m.root
     root.position.copy(p)
@@ -486,7 +516,7 @@ export class Flight {
     if (this.index < 12) {
       const gate = this.rings[this.index]
       if (p.distanceTo(gate.position) < 39) {
-        this.index++
+        this.checkpoint = this.index++
         this.passed++
         w.audio.play(470, 820, 0.56, 0.19)
       } else if (p.z < gate.position.z - 44) this.index++
@@ -496,7 +526,7 @@ export class Flight {
       w.audio.play(211 + this.speed, 157 + this.speed, 0.61, 0.11, true, 0, 0.21)
     }
     w.info(
-      f > 0.51 ? 'Himtal Range' : 'Vayu Field',
+      this.crashNotice > 0 ? 'Crash · +15 s' : f > 0.51 ? 'Himtal Range' : 'Vayu Field',
       Math.round(this.speed * 1.94) +
         ' KT   ·   ' +
         Math.round(p.y) +

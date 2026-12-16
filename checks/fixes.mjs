@@ -199,8 +199,12 @@ async function street() {
       out.pushed = Math.max(out.pushed, Math.hypot(s.p.x - 27.48, s.p.z - z))
     }
     w.enter('street')
-    s.action()
-    out.mission = run(40, ['KeyW'], () => s.delivery.stage === 3)
+    const { driveRoute } = await import('/checks/rescue-route.mjs')
+    const mission = await driveRoute(w, () => { worst = Math.max(worst, overlap()) })
+    out.mission = mission.seconds
+    out.route = mission.path
+    out.stuck = mission.stuck
+    w.stick.set(0,0)
     for (const [x, z, yaw] of [[29, 8, 0], [24, 0, -Math.PI / 2], [27.45, 60, 0], [24, -51, Math.PI / 2]]) {
       w.enter('street')
       s.vehicles[0].root.position.set(x, -0.09, z)
@@ -247,7 +251,7 @@ async function street() {
   const cm = (v) => (v * 100).toFixed(1) + ' cm'
   check('nothing on the street passes through anything else', r.worst < 0.03 && r.walked > 5, 'deepest overlap ' + cm(r.worst) + ', a walker stops in front of the car at z ' + r.walked.toFixed(1))
   check('drivers wait for you and do not push you aside', r.pushed < 0.01, 'moved ' + cm(r.pushed))
-  check('Street rescue can be finished with the traffic around', r.mission > 0, r.mission ? r.mission.toFixed(1) + ' s' : 'not finished in 40 s')
+  check('Street rescue can be finished with the traffic around', r.mission > 0, r.mission ? r.mission.toFixed(1) + ' s' : JSON.stringify([r.route, r.stuck]))
   check('the street camera never goes inside a building', r.views > 4000 && !r.bad, r.bad + ' of ' + r.views + ' views')
   if (errors.length) check('no script errors on the street', false, errors.join(' | '))
   await context.close()

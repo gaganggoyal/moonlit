@@ -207,7 +207,7 @@ export class Ash {
   rt
   mini = new T.PerspectiveCamera(62, 16 / 9, 0.1, 2300)
   next = 0
-  hazard = 0
+  overheated = 0
   target = 0
   start = 0
   quick = false
@@ -370,6 +370,7 @@ export class Ash {
     this.root.visible = true
     h.enter()
     this.ash = 0
+    this.overheated = 0
     this.heat = 423
     this.elapsed = 0
     this.returning = false
@@ -429,6 +430,13 @@ export class Ash {
           : this.ash > 55
             ? 'ASH WARNING'
             : ''
+    this.overheated = this.overheated >= 8 || this.heat >= 900 ? this.overheated + dt : Math.max(0, this.overheated - dt * 2)
+    if (this.overheated > 0) this.warning = 'COOL ENGINE · ' + Math.max(0, Math.ceil(8-this.overheated)) + ' S'
+    if (this.overheated >= 8) {
+      h.power = 0
+      this.warning = 'ENGINE FAILURE'
+      h.v.y = Math.min(h.v.y, -16)
+    }
     if (r > 665) this.returning = true
     if (r < 580) this.returning = false
     if (r > 625) this.warning = 'PAST SHORE · TURN BACK'
@@ -438,6 +446,7 @@ export class Ash {
       w.yaw = 0
     }
     h.tick(dt, alt, true, danger * (1 + Math.sin(t * 1.65)) * 1.68, this.returning)
+    if (this.overheated >= 8 && p.y <= alt + 1.62) this.status = 'ENGINE OVERHEATED'
     if (h.rescued && !this.status) {
       this.rescues++
       if (this.rescues === 5) this.status = 'ALL GROUPS SAFE'

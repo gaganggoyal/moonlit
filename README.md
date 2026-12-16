@@ -18,8 +18,8 @@ Choose **Street rescue** to make a delivery or **Rooftop defense** to survive te
 
 1. [Start Street rescue](http://127.0.0.1:4173/?mode=street&skip). The mission and minimap appear at the upper left. The turquoise arrow is you. The gold diamond marks the next stop.
 2. Press **F** once to enter the rescue car. On a phone, tap **Enter / Exit**.
-3. Hold **W** or push the left stick up. Drive straight through the gold ring at the pharmacy to load the medicine. Keep going through the next ring at North Shelter to deliver it.
-4. The completed route opens automatically. Choose **Keep exploring**, restart the delivery, or switch to another mission. The delivery count stays in this browser. Choosing a destination starts its route over.
+3. Hold **W** or push the left stick up. Drive straight through the gold ring at the pharmacy to load the medicine. You have five minutes from boarding. Follow the gold markers to North Clinic, West Depot, South Basin and the pump house. Brake early and turn at the intersections.
+4. At Market quay, press F to exit the car. Walk up to the boat and press F again. Head east along the cross street. Only the boat can cross the deep flood to East Docks. Continue to the hospital, flood gate and Basin shelter. The delivery count stays in this browser. Choosing a destination starts its route over.
 
 Press **Tab** or tap **Map** during play to pause and see the full route and checklist. Resume with Tab, Escape or **Resume**. You can also select **Map & missions** while paused. On the rooftop, red dots show zombies and the gold marker points to a landed supply crate. Flight modes mark the current rescue target or next ring.
 
@@ -77,9 +77,9 @@ Press Escape or tap Pause. Pick a destination. Returning to Rooftop 7 resumes th
 |---|---|
 | City survey | C switches between orbit and manual flight. Drag to look. WASD moves, Space climbs, Q descends and Shift speeds up. |
 | Roof stairs | Hold W to descend. At street level, walk toward the car, auto or boat. |
-| Flooded streets | Drive through the pharmacy and North Shelter rings to complete Street rescue. F enters or exits a vehicle. WASD drives and Space brakes. Vehicles and shops are solid. The traffic stops for you. |
+| Flooded streets | Follow the timed car and boat route to Basin shelter. F enters or exits a vehicle. WASD drives and Space brakes. Vehicles and shops are solid. The traffic stops for you. |
 | Helicopter | Space and Shift change altitude. W and S fly forward and back, A and D turn, Q and E move sideways. Follow the bearing to a raft. Hover within 4.5 m horizontally, lower than 28 m above it, then press F to winch. L toggles the lamp, H aligns the camera and C cycles views. |
-| Varuna jet or Nimbus plane | Takeoff starts assisted. C cycles six views. W and S pitch down and up. A and D bank. Using pitch or bank takes manual control. Shift adds power, Space reduces it. G operates the gear and R restarts. Walk inside with W and S in cabin view. |
+| Varuna jet or Nimbus plane | Takeoff starts assisted. C cycles six views. W and S pitch down and up. A and D bank. Using pitch or bank takes manual control. Shift adds power, Space reduces it. G operates the gear and R restarts. A crash costs 15 seconds and returns you to your last scored ring or the runway. Walk inside with W and S in cabin view. |
 | Ash Run | Use the helicopter controls to lift five groups in 210 seconds. Keep an eye on temperature and ash. Move away from the plume to recover power. R retries. Low disables the inset camera. |
 
 ## Storm Studio

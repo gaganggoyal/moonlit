@@ -1,5 +1,5 @@
 import { input } from '../input'
-import { Delivery } from './delivery'
+import { Delivery, floodEdge } from './delivery'
 import { useLow } from './models'
 import { roadModels, lamps,fleet } from './fleet'
 import { pedestrians } from './pedestrians'
@@ -756,6 +756,8 @@ export class Street {
   solids(ride = this.ride) {
     const { x, z } = this.p,
       list: Solid[] = [...around(x, z).walls]
+    // Deep water starts at the eastern end of the market roads.
+    if (ride !== 3) list.push({ x: floodEdge + 400, z, w: 400, l: 16, high: 1 })
     this.vehicles.forEach((v, i) => {
       const q = v.root.position
       if (i + 1 !== ride) list.push({ ...bodies[i + 1], x: q.x, z: q.z, yaw: v.root.rotation.y })
@@ -955,7 +957,7 @@ export class Street {
       cam.position.copy(p).add(new V(4.7, 2.8, 3.5))
       cam.lookAt(p.x, p.y + 0.83, p.z)
     }
-    if (!this.tiers && !w.studio.open) this.delivery.update(p, this.ride, w.audio)
+    if (!this.tiers && !w.studio.open) this.delivery.update(p, this.ride, w.audio, dt)
     const nearest = this.closest(),
       prompt = this.tiers
         ? 'W   Descend to the street'
@@ -963,7 +965,7 @@ export class Street {
           ? 'W   Drive    ·    S   Reverse    ·    A / D   Steer    ·    Space   Brake    ·    F   Exit'
           : nearest >= 0
             ? 'F   Enter ' + roadNames[nearest + 1]
-            : this.delivery.stage === 3 ? 'Mission complete · Free roam' : 'Follow the gold marker'
+            : this.delivery.complete ? 'Mission complete · Free roam' : 'Follow the gold marker'
     w.info(
       district(p.x, p.z),
       this.tiers ? Math.ceil(p.y) + ' M ABOVE STREET' : roadNames[this.ride].toUpperCase() +
@@ -971,6 +973,7 @@ export class Street {
         (this.ride ? Math.round(Math.abs(this.speed) * 3.6) + ' KM/H   ·   ' : '') +
         Math.round(depthHere * 100) +
         ' CM WATER',
+      p.x > floodEdge - 6 && this.ride !== 3 ? 'Deep flood · Rescue boat required' :
       prompt + (this.tiers || this.ride ? '' : '    ·    W / S   Forward / back    ·    A / D   Left / right') + '    ·    /   Controls',
     )
   }

@@ -37,9 +37,8 @@ function guide(touch: boolean): Page {
     if (ride) {
       return {
         title: title.charAt(0).toUpperCase() + title.slice(1),
-        tip: touch
-          ? 'Push the stick up, then lean it left or right to steer. Release it and hold Brake to stop.'
-          : 'Hold W to drive. While moving, tap A for left or D for right. Release W and hold Space to stop.',
+        tip: (touch ? 'Tilt the stick to steer. Hold Brake to stop.' : 'Steer with A/D while moving. Hold Space to stop.') +
+          ' Five minutes from boarding. Switch to the boat at Market quay to cross the eastern flood.',
         keys: touch
           ? [
             ['Stick ↑', 'Go forward'],
@@ -102,7 +101,7 @@ function guide(touch: boolean): Page {
     return {
       title: ash ? 'Ash Run' : 'Helicopter rescue',
       tip: (ash
-        ? 'Rescue five groups in 210 seconds. Stay clear of ash and turn back at the shore. '
+        ? 'Rescue five groups in 210 seconds. Eight seconds above 900 °C cuts the engine. Climb and move away from the crater to cool. '
         : 'Hold ' + (touch ? 'Up' : 'Space') +
           ' to rise. Turn toward L (left) or R (right) until the angle is near 0°. ') +
         'Hover low over the target, below 28 m. ' + (touch ? 'Tap Winch' : 'Press F once') +

@@ -176,7 +176,7 @@ export function paintMap(
       dot(x(b.x), z(b.z), 4, '#d7eeee')
     }
     if (street && large) {
-      line(x(stops[0].x), z(stops[0].z), x(stops[2].x), z(stops[2].z), '#16394b', 12)
+      rect(296, 0, 304, 1530, '#238ca74d')
       for (let i = 1; i < stops.length; ++i) {
         const a = stops[i - 1], b = stops[i]
         line(x(a.x), z(a.z), x(b.x), z(b.z), world!.street.delivery.stage > i ? mint : '#7297ac', 2)
@@ -184,7 +184,8 @@ export function paintMap(
       stops.forEach((stop, i) => {
         const done = world!.street.delivery.stage > i
         dot(x(stop.x), z(stop.z), 4.5, done ? mint : amber)
-        const label = (done ? '✓ ' : String(i + 1) + '  ') + stop.name
+        if (i !== world!.street.delivery.stage) return
+        const label = String(i + 1) + '  ' + stop.name
         const xx = x(stop.x), yy = z(stop.z)
         const side = xx > w - 135 ? -126 : 14
         text(label, xx + side, yy + 4, done ? mint : '#fff3db')

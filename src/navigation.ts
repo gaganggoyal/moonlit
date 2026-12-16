@@ -42,34 +42,29 @@ function objective(n: Night, air: Supplies, w?: World): Task {
   }
   if (zone === 'street' || zone === 'stairs') {
     const s = w.street, i = s.delivery.stage
-    const car = s.vehicles[0].root.position
-    const next = i === 0 ? { x: car.x, y: stops[0].y, z: car.z } : stops[i]
+    const stop = stops[i]
     const forward = mobile ? 'Stick up' : 'Hold W'
+    const board = mobile ? 'Tap Enter / Exit' : 'Press F'
     const near = s.closest()
+    const vehicle = stop && s.vehicles[stop.ride - 1].root.position
+    const aboard = stop && s.ride === stop.ride
+    const recover = stop && !aboard && !stop.board
+    const next = stop && (recover || stop.board ? {x:vehicle.x, y:1.15, z:vehicle.z} : stop)
+    const clock = s.delivery.remaining
     return {
       player: s.p,
       yaw: s.heading,
       goal: s.tiers ? { x: 21, y: 1.4, z: 6 } : next,
-      place: s.tiers ? 'Street' : stops[i]?.name,
-      label: s.tiers
-        ? 'Roof stairs'
-        : i === 3
-        ? 'Mission complete'
-        : 'Street rescue · ' + (i + 1) + '/3',
-      title: s.tiers ? 'Reach the street' : streetSteps[i] ?? 'Medicine delivered',
-      hint: s.tiers
-        ? forward + ' to descend'
-        : i === 0
-        ? (near < 0 ? 'Walk to the marked car' : mobile ? 'Tap Enter / Exit' : 'Press F to get in')
-        : i === 3
-        ? 'North Shelter is stocked'
-        : i === 2
-        ? 'Medicine loaded · ' + forward
-        : forward + ' to the gold ring',
-      brief: i === 3
-        ? 'The medical team at North Shelter received your supplies. Deliveries completed on this device · ' +
-          read('deliveries', '1')
-        : 'Take medicine to North Shelter. Go straight from the rescue car through both gold rings. Pickup and delivery are automatic.',
+      place: s.tiers ? 'Street' : recover ? stop.ride === 1 ? 'Rescue car' : 'Rescue boat' : stop?.name,
+      label: s.tiers ? 'Roof stairs' : !stop ? 'Mission complete' :
+        'Rescue ' + (i + 1) + '/' + stops.length + ' · ' + Math.floor(clock/60) + ':' + String(clock%60).padStart(2,'0'),
+      title: s.tiers ? 'Reach the street' : stop?.step ?? 'Evacuees ashore',
+      hint: s.tiers ? forward + ' to descend' : !stop ? 'Shelter reached' :
+        !aboard ? s.ride ? board + ' to exit' : near + 1 === stop.ride ? board + ' to board' :
+          'Walk to the marked ' + (stop.ride === 3 ? 'boat' : 'car') :
+          i === 8 ? 'Head east along the cross street' : 'Follow the gold marker',
+      brief: !stop ? 'Deliveries completed on this device · ' + read('deliveries', '1')
+        : 'Five minutes from boarding. Brake at corners and steer through the rings. Leave the car at Market quay, board the boat and head east through deep water.',
     }
   }
   if (zone === 'jet' || zone === 'plane') {
@@ -175,7 +170,7 @@ export function navigation(night: Night, air: Supplies) {
   const list = el('route-list')
   const steps = streetSteps.map((s, i) => {
     const item = document.createElement('li')
-    item.textContent = i === 0 ? s : i === 1 ? 'Collect medicine at the pharmacy' : 'Deliver it to North Shelter'
+    item.textContent = s + ' · ' + stops[i].name
     list.append(item)
     return item
   })
@@ -264,7 +259,7 @@ export function navigation(night: Night, air: Supplies) {
       if (large) {
         root.scrollTop = el('briefing').parentElement!.scrollTop = 0
         const street = session.zone === 'street' || session.zone === 'stairs'
-        const finished = street && w?.street.delivery.stage === 3
+        const finished = street && w?.street.delivery.complete
         el('mission-brief').textContent = task.brief
         list.hidden = !street
         if (street) {
