@@ -1,0 +1,42 @@
+# Monsoon Night online. Neither container publishes a port on the server. Both
+# join the Docker network of the server's edge Caddy, which sends the game's
+# domain to them (edge.caddy). A release only replaces files (publish.sh).
+services:
+  monsoon-web:
+    image: caddy:2-alpine
+    container_name: monsoon-web
+    restart: unless-stopped
+    mem_limit: 256m
+    volumes:
+      - /var/www/monsoon:/srv:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      - edge
+
+  # "Fly with friends". Starts only with `docker compose --profile friends up -d`.
+  monsoon-sky:
+    image: node:22-alpine
+    container_name: monsoon-sky
+    profiles: [friends]
+    restart: unless-stopped
+    command: node /relay/server.mjs
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 128m
+    cpus: 0.5
+    environment:
+      HOST: 0.0.0.0
+      BEHIND_PROXY: '1'
+    volumes:
+      - ./relay:/relay:ro
+    networks:
+      - edge
+
+networks:
+  # The edge's existing network, named by EDGE_NETWORK in .env. External,
+  # so `docker compose down` here never deletes it.
+  edge:
+    name: ${EDGE_NETWORK:?Set EDGE_NETWORK in .env to the Docker network of the edge Caddy}
+    external: true

@@ -53,18 +53,39 @@ const server = createServer(async (req, res) => {
 })
 const wss = new WebSocketServer({ noServer: true, maxPayload: 768 }),
   rooms = new Map()
+// On the internet: 400 pilots in all, and 24 from one address, which a whole school or
+// mobile network can share. Behind a proxy every visitor has the proxy's address, so
+// take the one that the proxy passes on.
+const most = 400, perAddress = 24, addresses = new Map()
+const address = (req) =>
+  (process.env.BEHIND_PROXY && req.headers['x-forwarded-for']?.split(',').pop().trim()) ||
+  req.socket.remoteAddress
+// A phone that loses its connection never says goodbye. Ask everyone twice a minute.
+setInterval(() => {
+  for (const client of wss.clients) {
+    if (client.silent) client.terminate()
+    else {
+      client.silent = true
+      client.ping()
+    }
+  }
+}, 30000).unref()
 server.on('upgrade', (req, socket, head) => {
   if (
     req.url !== '/sky' ||
     !['http://' + req.headers.host, 'https://' + req.headers.host].includes(req.headers.origin)
   )
     return socket.destroy()
-  wss.handleUpgrade(req, socket, head, (client) => wss.emit('connection', client))
+  if (wss.clients.size >= most || addresses.get(address(req)) >= perAddress) return socket.destroy()
+  wss.handleUpgrade(req, socket, head, (client) => wss.emit('connection', client, req))
 })
 function send(client, data) {
   if (client.readyState === 1 && client.bufferedAmount < 16384) client.send(JSON.stringify(data))
 }
-wss.on('connection', (client) => {
+wss.on('connection', (client, req) => {
+  const from = address(req)
+  addresses.set(from, (addresses.get(from) || 0) + 1)
+  client.on('pong', () => (client.silent = false))
   const id = randomUUID(),
     timer = setTimeout(() => client.close(4000, 'Room timeout'), 5000)
   let code = '',
@@ -118,6 +139,8 @@ wss.on('connection', (client) => {
   })
   client.on('close', () => {
     clearTimeout(timer)
+    if (addresses.get(from) > 1) addresses.set(from, addresses.get(from) - 1)
+    else addresses.delete(from)
     if (!room) return
     room.delete(client)
     if (room.size === 0) rooms.delete(code)

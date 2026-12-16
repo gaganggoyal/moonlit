@@ -1,0 +1,10 @@
+# ---------------------------------------------------------------------------
+# Monsoon Night — monsoon.quickcric.online (3D game, static files)
+# Served by its own container monsoon-web (/root/monsoon), files in
+# /var/www/monsoon. A release only replaces files, so it never touches this
+# file or this container.
+# ---------------------------------------------------------------------------
+monsoon.quickcric.online {
+	reverse_proxy monsoon-web:80
+	header -Server
+}

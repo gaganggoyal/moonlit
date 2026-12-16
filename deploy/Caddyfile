@@ -1,0 +1,46 @@
+# Monsoon Night's web server. It runs in the monsoon-web container
+# (docker-compose.yml) and serves /srv over plain HTTP on the server's shared
+# Docker network. The edge Caddy in front of it handles HTTPS (edge.caddy).
+# After changing this file, restart the container.
+{
+	auto_https off
+	admin off
+}
+
+:80 {
+	root * /srv
+
+	# Everything comes from this domain. The game also needs WebAssembly, workers
+	# and files that it makes in memory (blob:). 'unsafe-eval' is for the Basis
+	# decoder: without it no KTX2 texture loads. Hands-Free Mode needs the camera
+	# and the microphone.
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()"
+	}
+
+	# Files with a hash in their name never change. Models, textures and sounds
+	# keep their names, so browsers ask again after an hour. The page itself is
+	# checked on each visit, so a release shows at once.
+	@hashed path_regexp ^/assets/[\w.-]+-[\w-]{8}\.(js|css)$
+	@assets {
+		path /assets/*
+		not path_regexp ^/assets/[\w.-]+-[\w-]{8}\.(js|css)$
+	}
+	@page not path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	header @assets Cache-Control "public, max-age=3600, stale-while-revalidate=86400"
+	header @page Cache-Control "no-cache"
+
+	# publish.sh compresses the files once, so visitors cost no computing time.
+	file_server {
+		precompressed br gzip
+	}
+
+	handle_errors {
+		header Cache-Control "no-store"
+		respond "Game file unavailable" {err.status_code}
+	}
+}
