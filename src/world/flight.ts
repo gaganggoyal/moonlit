@@ -343,7 +343,8 @@ export class Flight {
     const w = this.w
     this.model = w.mode === 'plane' ? this.plane : this.jet
     this.range.root.visible = this.range.valley.visible = true
-    this.p.set(-480, 2.98, 296)
+    // Clear the metro pier at z=288 with room for the chase camera.
+    this.p.set(-480, 2.98, 260)
     this.elapsed = this.penalty = this.crashNotice = 0
     this.checkpoint = -1
     this.airborne = false
