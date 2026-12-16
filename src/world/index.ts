@@ -119,7 +119,7 @@ export class World {
   down(code: string) {
     input.press(code)
     if (this.mode === 'ash') {
-      if (code === 'KeyR') this.ash?.enter()
+      if (code === 'KeyR') this.enter('ash')
       else this.heli.down(code)
       return
     }

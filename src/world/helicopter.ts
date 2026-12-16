@@ -227,16 +227,16 @@ export class Helicopter {
     if (key === 'KeyC') this.view = (this.view + 1) % 3
     if (key === 'KeyH') this.world.yaw = 0
   }
-  tick(dt: number, ground = 0, ash = false, up = 0) {
+  tick(dt: number, ground = 0, ash = false, up = 0, returning = false) {
     const w = this.world,
       { t, sea, camera: cam } = w,
       p = this.p,
       v = this.v,
       k = (s: string) => +w.keys.has(s)
     const rise = +input.lift - k('ShiftLeft'),
-      forwardInput = clamp(input.throttle, -1, 1),
-      bank = k('KeyE') - k('KeyQ'),
-      yaw = -input.turn
+      forwardInput = returning ? 1 : clamp(input.throttle, -1, 1),
+      bank = returning ? 0 : k('KeyE') - k('KeyQ'),
+      yaw = returning ? 0 : -input.turn
     this.heading += yaw * dt * 1.39
     const goal = new V(
       bank * 13,

@@ -212,6 +212,7 @@ export class Ash {
   start = 0
   quick = false
   slow = 1
+  returning = false
   status = ''
   constructor(public w: World) {
     const g = this.root,
@@ -371,6 +372,7 @@ export class Ash {
     this.ash = 0
     this.heat = 423
     this.elapsed = 0
+    this.returning = false
     this.status = ''
     this.rescues = 0
     this.next = 0
@@ -402,11 +404,12 @@ export class Ash {
     h.person.position.set(0, 0.32, 0)
   }
   tick(dt: number) {
+    if (this.status) return
     const w = this.w,
       h = w.heli,
       p = h.p,
       t = w.t,
-      alt = island(p.x, p.z),
+      alt = Math.max(0, island(p.x, p.z)),
       r = Math.hypot(p.x - X, p.z)
     this.elapsed += dt
     const danger = clamp((105 - r) / 55, 0, 1),
@@ -426,13 +429,22 @@ export class Ash {
           : this.ash > 55
             ? 'ASH WARNING'
             : ''
-    h.tick(dt, alt, true, danger * (1 + Math.sin(t * 1.65)) * 1.68)
+    if (r > 665) this.returning = true
+    if (r < 580) this.returning = false
+    if (r > 625) this.warning = 'PAST SHORE · TURN BACK'
+    if (this.returning) {
+      this.warning = 'RETURNING TO ISLAND'
+      h.heading = Math.atan2(p.x - X, p.z)
+      w.yaw = 0
+    }
+    h.tick(dt, alt, true, danger * (1 + Math.sin(t * 1.65)) * 1.68, this.returning)
     if (h.rescued && !this.status) {
       this.rescues++
       if (this.rescues === 5) this.status = 'ALL GROUPS SAFE'
       else this.place()
     }
     if (!this.status && this.elapsed > 210) this.status = 'ERUPTION PEAKED'
+    if (this.status) session.finish(this.status, this.elapsed, this.rescues === 5)
     this.flash.position.copy(p)
     this.flash.position.y -= 3.4
     this.flash.intensity = 97 + hot * 88 + Math.sin(t * 5) * 17

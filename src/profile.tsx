@@ -107,10 +107,21 @@ function restore() {
     return defaults
   }
 }
-export type Screen = 'hands' | 'play' | 'map' | 'player' | 'pause' | 'controls' | 'perk' | 'won' | 'lost'
+export type Screen = 'result' | 'hands' | 'play' | 'map' | 'player' | 'pause' | 'controls' | 'perk' | 'won' | 'lost'
 const subs = new Set<() => void>()
 export const session = {
   zone: 'roof',
+  result: { title: '', seconds: 0, best: 0, won: false },
+  finish(title: string, seconds: number, won: boolean) {
+    const key = 'time.' + this.zone
+    let best = Number(read(key))
+    if (won && (!best || seconds < best)) {
+      best = seconds
+      store(key, String(seconds))
+    }
+    this.result = { title, seconds, best, won }
+    this.show('result')
+  },
   canWinch: () => false as boolean,
   controlContext: () => ({ride: 0, stairs: false, near: -1, cabin: false, orbit: true}),
   travel: (mode: string) => {},
@@ -318,6 +329,17 @@ export function Editor() {
 export function Panels() {
   const mode = useScreen()
   if (mode === 'player') return <Editor />
+  if (mode === 'result') {
+    const { title, seconds, best, won } = session.result
+    return <div className="panel center">
+      <small>{won ? 'Mission complete' : 'Mission failed'}</small>
+      <h1>{title}</h1>
+      <div>Time {seconds.toFixed(1)} s　·　Best {best ? best.toFixed(1) + ' s' : '—'}</div>
+      <button className="primary" onClick={() => input.restart()}>Retry</button>
+      <button onClick={() => session.travel('roof')}>Next · Rooftop 7</button>
+      <button onClick={() => session.show('map')}>Map</button>
+    </div>
+  }
   if (mode === 'perk')
     return (
       <div className="panel center">
