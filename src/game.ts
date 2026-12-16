@@ -181,6 +181,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
     release()
     input.resetScene()
     session.zone = mode
+    document.body.dataset.destination = mode
     if (mode === 'roof') {
       audio.weather(false, false)
       void move.physics()
@@ -216,6 +217,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
         return
       }
     }
+    delete document.body.dataset.destination
     session.show('play')
   }
   input.action = (code) => session.action(code)

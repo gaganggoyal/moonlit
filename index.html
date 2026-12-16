@@ -174,8 +174,9 @@
           [
             'Retry safe mode',
             () => {
-              if (location.search === '?safe=1') location.reload()
-              else location.search = '?safe=1'
+              const mode = document.body.dataset.destination || document.body.dataset.zone ||
+                new URLSearchParams(location.search).get('mode') || 'roof'
+              location.search = new URLSearchParams({ safe: '1', mode }).toString()
             },
           ],
           ['2D backup', backup],
