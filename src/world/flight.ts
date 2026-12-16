@@ -290,7 +290,6 @@ export class Flight {
   view = 0
   walk = 0
   assist = true
-  audio = 0
   bank = 0
   sun
   flare
@@ -525,10 +524,6 @@ export class Flight {
     if (this.index >= this.rings.length && !w.studio.open && !params.has('alpine')) {
       const misses = this.rings.length - this.passed
       session.finish(this.passed + ' of 12 rings', this.elapsed + this.penalty + misses * 5, this.passed > 0)
-    }
-    if ((this.audio -= dt) <= 0) {
-      this.audio = 0.38
-      w.audio.play(211 + this.speed, 157 + this.speed, 0.61, 0.11, true, 0, 0.21)
     }
     w.info(
       this.crashNotice > 0 ? 'Crash · +15 s' : f > 0.51 ? 'Himtal Range' : 'Vayu Field',

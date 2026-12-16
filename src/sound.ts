@@ -10,6 +10,8 @@ export class Sound {
   private wind?: GainNode
   private ambience = ''
   private quiet = false
+  /** The music makes room for big bangs. */
+  duck = (_delay: number) => {}
   silence(quiet: boolean) {
     this.quiet = quiet
     if (this.out) this.out.gain.value = quiet || this.mute ? 0 : 0.57 * this.volume
@@ -183,12 +185,71 @@ export class Sound {
     src.start(t, Math.random() * .15)
     src.stop(t + d)
   }
+  private motor?: ReturnType<Sound['build']>
+  private running = ''
+  private build(c: AudioContext) {
+    const level = c.createGain(), tone = c.createBiquadFilter(), chop = c.createGain(), beat = c.createOscillator(),
+      depth = c.createGain(), low = c.createOscillator(), high = c.createOscillator(), air = c.createBufferSource(),
+      band = c.createBiquadFilter(), hiss = c.createGain(), whine = c.createOscillator(), sing = c.createGain(),
+      half = c.createGain()
+    low.type = 'square'
+    high.type = 'sawtooth'
+    half.gain.value = .4
+    tone.Q.value = 2.5
+    band.type = 'bandpass'
+    band.Q.value = .6
+    air.buffer = this.noise!
+    air.loop = true
+    level.gain.value = hiss.gain.value = sing.gain.value = depth.gain.value = 0
+    low.connect(half).connect(tone)
+    high.connect(tone).connect(chop).connect(level)
+    beat.connect(depth).connect(chop.gain)
+    air.connect(band).connect(hiss).connect(chop)
+    whine.connect(sing).connect(level)
+    level.connect(this.out!)
+    for (const node of [low, high, beat, air, whine]) node.start()
+    return { level, tone, beat, depth, low, high, band, hiss, whine, sing }
+  }
+  /** The engine you sit in: its speed from 0 to 1 and how hard the throttle is pushed. */
+  engine(kind: string, speed = 0, push = 0, inside = false) {
+    const c = this.ctx
+    if (!c || !this.out || !this.noise || (!kind && !this.running)) return
+    const m = (this.motor ??= this.build(c)), t = c.currentTime
+    const to = (param: AudioParam, v: number, soft = .07) => param.setTargetAtTime(v, t, soft)
+    this.running = kind
+    if (!kind) return to(m.level.gain, 0, .15)
+    const r = Math.min(1, speed)
+    // Four gears. The revs climb in each one and drop at the change.
+    const gears = [0, .2, .42, .68, 1.01], g = gears.findIndex((top, i) => i > 0 && r < top),
+      revs = r < .02 ? 0 : .25 + .75 * (r - gears[g - 1]) / (gears[g] - gears[g - 1])
+    // For the helicopter the chop is the rotor.
+    // Firing rate, brightness, chop and its rate, air and its pitch, turbine and its pitch, level.
+    const [hz, cut, chop, rate, hiss, air, sing, pitch, level] = {
+      car: [30 + 78 * revs, 260 + 520 * revs + 620 * push, .12, 15 + 30 * revs, .05 * r, 900, 0, 1000, .075 + .06 * push],
+      auto: [34 + 52 * r + 10 * push, 900 + 900 * push, .72, 17 + 26 * r + 5 * push, .02, 1400, 0, 1000, .07 + .05 * push],
+      boat: [44 + 62 * r + 12 * push, 420 + 700 * push, .4, 11 + 10 * r, .5 * r, 620, 0, 1000, .08 + .05 * push],
+      heli: [56, 520, .85, 10.5 + 1.5 * push, 1.1, 520, .012, 2350, .06 + .03 * push],
+      jet: [62, 180, 0, 8, .8 + .8 * push, 380 + 520 * push + 500 * r, .05, 1900 + 1300 * push, .07 + .05 * push],
+      plane: [52 + 34 * push, 520 + 420 * push, .45, 26 + 17 * push, .5 + .6 * r, 420 + 500 * r, 0, 1000, .08 + .05 * push],
+    }[kind] ?? [40, 300, 0, 10, 0, 500, 0, 1000, 0]
+    to(m.low.frequency, hz / 2)
+    to(m.high.frequency, hz)
+    to(m.tone.frequency, inside ? cut * .55 : cut)
+    to(m.beat.frequency, rate)
+    to(m.depth.gain, chop)
+    to(m.hiss.gain, hiss)
+    to(m.band.frequency, inside ? air * .5 : air)
+    to(m.sing.gain, inside ? sing * .5 : sing)
+    to(m.whine.frequency, pitch, .4)
+    to(m.level.gain, level)
+  }
   jet() {
     this.play(4800, 240, 4, 1.05, true, 0, 1.25, -0.88)
     this.play(218, 54, 4, 0.16, false, 0, 1.25, -0.96)
     this.play(110, 28, 3, 0.5, false, 0.5, 0.81, -0.7)
   }
   boom(delay = 0) {
+    this.duck(delay)
     this.play(2800, 90, 3, 1.44, true, delay)
     this.play(110, 24, 2, 0.84, false, delay)
     this.play(280, 58, 5, 1, true, delay + 0.22, 0.09)

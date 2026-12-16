@@ -25,8 +25,6 @@ export function feedback(scene: T.Scene, audio: Sound, n: Night) {
     age = 10,
     beat = 0,
     drop = 0,
-    note = 0,
-    bar = 0,
     steps = 0
   return {
     shot(p: T.Vector3, target: T.Vector3) {
@@ -88,15 +86,6 @@ export function feedback(scene: T.Scene, audio: Sound, n: Night) {
         beat = 0.67
         audio.play(72, 43, 0.35, 0.37)
         audio.play(65, 43, 0.28, 0.26, false, 0.19)
-      }
-      if ((note -= dt) < 0) {
-        const freq = [55, 55, 82.41, 73.42, 55, 65.41, 49, 41.2][bar % 8]
-        note = 1.47
-        bar++
-        audio.play(freq, freq * 1.001, 4, 0.096, false, 0, 0.54)
-        audio.play(freq * 3, freq * 3.004, 3, 0.028, false, 0.28, 0.36, 0.3)
-        audio.play(94, 39, 0.5, 0.123)
-        if (bar % 2 === 0) audio.play(120, 70, 0.28, 0.093, false, 0.73)
       }
     },
   }

@@ -23,7 +23,7 @@ Choose **Street rescue** to make a delivery or **Rooftop defense** to survive te
 
 Press **Tab** or tap **Map** during play to pause and see the full route and checklist. Resume with Tab, Escape or **Resume**. You can also select **Map & missions** while paused. On the rooftop, red dots show zombies and the gold marker points to a landed supply crate. Flight modes mark the current rescue target or next ring.
 
-On touch screens, hold Fire and slide to aim. Pause includes Restart and saves your volume setting. Resume tries to recapture the mouse. If needed, click once to capture before firing.
+On touch screens, hold Fire and slide to aim. Pause includes Restart and saves your volume and music settings. Resume tries to recapture the mouse. If needed, click once to capture before firing.
 
 Finishing a mission shows your time, your best successful time on this device, Retry, the next mission and Map. The rooftop also offers endless play at dawn. Perks arrive every third wave, with healing per kill, damage reduction and longer combos available in endless mode. In flight, a missed ring costs five seconds. Score at least one ring to record a best time. After the helicopter rescue choose Continue to cargo for a second pickup. In Ash Run, stay below 900 °C. Eight seconds of exposure cuts the engine. Cooler flight removes two seconds of exposure per second.
 
@@ -44,6 +44,12 @@ For more driving practice, [open the street guide](http://127.0.0.1:4173/?mode=s
 | Pause, mute, save PNG | Escape, M, P |
 
 On touchscreens, drag the left stick and aim with a swipe on the view. The right side has fire and action buttons. Green-lit supply crates restore health and reload your equipment. The orange warning points toward a threat outside the view. Survive waves 3, 6 and 9 to pick perks. The first two also unlock Orchid dusk and Sunrise XI. Defeat the rooftop boss and clear wave 10 to see dawn. You can continue in endless mode at dawn. If you clear the roof early, the next climber arrives within two seconds while enemies are still due. From wave four, watch for pairs coming from opposite sides.
+
+### Music and engines
+
+Every place has its own music, and it follows what happens. The roof starts quietly, and the drums come in as zombies climb up. A crowd, low health or the Drowned King brings in everything. On the street the tabla joins when you drive, and the last 75 seconds of the rescue push harder. Planes, the helicopter and dawn share a brighter theme. Ash Run has its own. The car, auto, boat, helicopter, jet and plane have engine sounds.
+
+Use the **Music** slider in Pause to change the music alone. **Volume** and **M** change everything. The first part starts a few seconds after you arrive and the rest joins in over the next ten seconds or so, longer on a busy computer. The game composes the sound itself in `src/score.ts`, without recordings or downloads.
 
 ### Rooftop zombies
 

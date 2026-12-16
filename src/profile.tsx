@@ -141,6 +141,8 @@ export const session = {
   setQuality: (v: string) => {},
   volume: Math.min(1, Math.max(0, Number(read('volume','1')) || 0)),
   setVolume: (_value: number) => {},
+  music: Math.min(1, Math.max(0, Number(read('music', '0.7')) || 0)),
+  setMusic: (_value: number) => {},
   reflect: false,
   muted: read('muted') === '1',
   mute: () => {},

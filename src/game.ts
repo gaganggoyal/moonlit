@@ -8,6 +8,7 @@ import { World } from './world'
 import { diagnostics } from './diagnostics'
 import { meter, performanceManager } from './performance'
 import { feedback } from './feedback'
+import { soundtrack } from './music'
 import { trial } from './trial'
 import { Night } from './night'
 import { hudDraw } from './hud'
@@ -127,6 +128,13 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
   session.endless = () => night.again()
   const nav = navigation(night, air)
   const fx = feedback(scene, audio, night)
+  const score = soundtrack(audio, night, air)
+  score.music.setVolume(session.music)
+  session.setMusic = (value) => {
+    score.music.setVolume(value)
+    session.music = value
+    store('music', String(value))
+  }
   const dummy = group(scene, 0.98, 0, -4)
   cyl(dummy, metal, 0, 0.31, 0, 0.045, 0.62)
   const red = basic(0xff6326, 1.4)
@@ -619,6 +627,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
       lastScreen = screen
       if (session.screen !== 'play') release()
       else input.tick(Math.min(raw, .08))
+      if (!director && screen === 'play') score.tick(raw, world)
       const interval = director ? 1 : perf.begin()
       const real = raw
       if (session.screen !== 'play' && studio.open) studio.close()

@@ -597,6 +597,8 @@ export class Street {
   traffic = new Traffic()
   // Metres per second along the road, so that the drivers behind can follow.
   along = 0
+  /** How hard the engine works, for its sound. */
+  push = 0
   scraping = false
   jolt = 0
   /** Seconds left to say why getting out was not possible. */
@@ -951,6 +953,7 @@ export class Street {
       const top = boat ? 10 + depthHere * 16 : (this.ride === 2 ? 12 : 19) * (1 - depthHere * 0.72)
       this.speed +=
         (gas * top * (gas < 0 ? 0.48 : 1) - this.speed) * (1 - Math.exp(-dt * (input.braking ? 9 : 1.41)))
+      this.push = input.braking ? 0 : Math.abs(gas)
       const dir = this.steer(turn * dt * 1.55 * clamp(this.speed / 5, -1, 1), dt, boat ? 645 : 440)
       p.y = boat ? -0.24 + Math.sin(t * 2.6) * 0.072 : -depthHere * 0.64
       v.root.position.copy(p)

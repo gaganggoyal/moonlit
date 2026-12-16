@@ -381,6 +381,10 @@ export function Pause() {
               <input type="range" min="0" max="1" step=".01" defaultValue={session.volume}
                 onChange={e => session.setVolume(Number(e.target.value))} />
             </label>
+            <label>Music
+              <input type="range" min="0" max="1" step=".01" defaultValue={session.music}
+                onChange={e => session.setMusic(Number(e.target.value))} />
+            </label>
           </div>
           <div className="row">
             <button onClick={() => session.action('KeyP')}>Screenshot</button>
