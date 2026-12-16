@@ -229,6 +229,14 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
     delete document.body.dataset.destination
     session.show('play')
   }
+  function captureMouse() {
+    if (document.pointerLockElement || !canvas.requestPointerLock) return
+    try { canvas.requestPointerLock()?.catch(() => {}) } catch {}
+  }
+  session.resume = () => {
+    session.show('play')
+    if (matchMedia('(pointer: fine)').matches) captureMouse()
+  }
   input.action = (code) => session.action(code)
   input.canAssist = () => session.screen === 'play' && !session.needsSetup &&
     !studio.open && !views.id && !document.hidden
@@ -300,7 +308,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
         studio.close()
         return
       }
-      if (session.screen === 'pause') session.show('play')
+      if (session.screen === 'pause') session.resume()
       else if (session.screen === 'play' && !session.needsSetup) session.show('pause')
       return
     }
@@ -486,8 +494,12 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
         canvas.setPointerCapture(aimId)
         return
       }
+      if (!session.needsSetup && !studio.open && !document.pointerLockElement && 'requestPointerLock' in canvas) {
+        intro.skip()
+        captureMouse()
+        return
+      }
       session.action('Fire')
-      if (!studio.open && session.screen === 'play') canvas.requestPointerLock?.()?.catch(() => {})
     },
     opts,
   )

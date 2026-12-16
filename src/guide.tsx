@@ -5,7 +5,7 @@ import { views } from './views'
 type Key = [string, string]
 type Page = { title: string; tip: string; keys: Key[] }
 const walk: Key[] = [['W', 'Walk forward'], ['S', 'Walk back'], ['A', 'Step left'], ['D', 'Step right']]
-const look: Key = ['Mouse', 'Click once, then look around']
+const look: Key = ['Mouse', 'Click to capture, then look around']
 const swipe: Key = ['Swipe', 'Look around']
 const torch: Key = ['L', 'Toggle torch']
 const view: Key = ['C', 'Change camera']

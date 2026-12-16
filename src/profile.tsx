@@ -124,6 +124,7 @@ export const session = {
     this.result = { title, seconds, best, won }
     this.show(this.zone === 'roof' ? won ? 'won' : 'lost' : 'result')
   },
+  resume: () => {},
   canWinch: () => false as boolean,
   controlContext: () => ({ride: 0, stairs: false, near: -1, cabin: false, orbit: true}),
   travel: (mode: string) => {},

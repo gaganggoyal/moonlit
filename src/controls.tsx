@@ -278,7 +278,7 @@ export function Pause() {
           <span>{session.profile.name}</span>
           <span>{session.profile.base}</span>
         </div>
-        <button className="primary resume" onClick={() => session.show('play')}>
+        <button className="primary resume" onClick={() => session.resume()}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 3 21 12 6 21Z" />
           </svg>{' '}
