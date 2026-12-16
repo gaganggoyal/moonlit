@@ -12,7 +12,7 @@ node relay/server.mjs
 
 Open [Monsoon Night](http://127.0.0.1:4173/) in Chrome. The server listens only on this computer. Stop it with Control-C. If a copy is already running, open the link directly. Keep the same browser, host and port to keep the player profile, settings, unlocks and high score. These are stored locally. An isolated test window has separate scores and preferences.
 
-Choose **Street rescue** to make a delivery or **Rooftop defense** to survive ten waves. The game loads the 3D scene and physics when you choose a mission. On your first visit, choose a kit in **Your player** and press the start button. To change your player or settings later, use Escape or tap Pause.
+Choose **Street rescue** to make a delivery or **Rooftop defense** to survive ten waves. The game loads the 3D scene when you choose a mission. Only Rooftop 7 loads Rapier. On your first visit, choose a kit in **Your player** and press the start button. To change your player or settings later, use Escape or tap Pause. Cancel or Escape discards changes to your look. Pause, Map and hidden tabs silence the game.
 
 ### Your first mission
 
@@ -25,7 +25,7 @@ Press **Tab** or tap **Map** during play to pause and see the full route and che
 
 On touch screens, hold Fire and slide to aim. Pause includes Restart and saves your volume setting. Resume tries to recapture the mouse. If needed, click once to capture before firing.
 
-Finishing a mission shows your time, your best successful time on this device, Retry, the next mission and Map. The rooftop also offers endless play at dawn. Perks arrive every third wave, with healing per kill, damage reduction and longer combos available in endless mode. In flight, a missed ring costs five seconds. Score at least one ring to record a best time. After the helicopter rescue choose Continue to cargo for a second pickup. In Ash Run, cool down before eight seconds at 900 °C or more.
+Finishing a mission shows your time, your best successful time on this device, Retry, the next mission and Map. The rooftop also offers endless play at dawn. Perks arrive every third wave, with healing per kill, damage reduction and longer combos available in endless mode. In flight, a missed ring costs five seconds. Score at least one ring to record a best time. After the helicopter rescue choose Continue to cargo for a second pickup. In Ash Run, stay below 900 °C. Eight seconds of exposure cuts the engine. Cooler flight removes two seconds of exposure per second.
 
 Press **/** or choose **Controls** to pause and see what each key does here. Try holding a key to highlight it. Press **Esc** to return, or select **Pause menu** to change destinations. The Touch tab shows the phone controls.
 
@@ -43,7 +43,7 @@ For more driving practice, [open the street guide](http://127.0.0.1:4173/?mode=s
 | Mission map | Tab |
 | Pause, mute, save PNG | Escape, M, P |
 
-On touchscreens, drag the left stick and aim with a swipe on the view. The right side has fire and action buttons. Green-lit supply crates restore health and reload your equipment. The orange warning points toward a threat outside the view. Survive waves 3, 6 and 9 to pick perks. The first two also unlock Orchid dusk and Sunrise XI. Defeat the rooftop boss and clear wave 10 to see dawn. You can continue in endless mode.
+On touchscreens, drag the left stick and aim with a swipe on the view. The right side has fire and action buttons. Green-lit supply crates restore health and reload your equipment. The orange warning points toward a threat outside the view. Survive waves 3, 6 and 9 to pick perks. The first two also unlock Orchid dusk and Sunrise XI. Defeat the rooftop boss and clear wave 10 to see dawn. You can continue in endless mode at dawn. If you clear the roof early, the next climber arrives within two seconds while enemies are still due. From wave four, watch for pairs coming from opposite sides.
 
 ### Rooftop zombies
 
@@ -79,12 +79,12 @@ Press Escape or tap Pause. Pick a destination. Returning to Rooftop 7 resumes th
 
 | Destination | How to play |
 |---|---|
-| City survey | C switches between orbit and manual flight. Drag to look. WASD moves, Space climbs, Q descends and Shift speeds up. |
+| City survey | Move with the stick or WASD to leave orbit. C switches between orbit and manual flight. Drag to look. WASD moves, Space climbs, Q descends and Shift speeds up. |
 | Roof stairs | Hold W to descend. At street level, walk toward the car, auto or boat. |
-| Flooded streets | Follow the timed car and boat route to Basin shelter. F enters or exits a vehicle. WASD drives and Space brakes. Vehicles, people, stairs, street furniture and shops are solid. Drivers stop for you and sound their horns after a wait. Impact shake follows Camera shake. |
+| Flooded streets | Follow the timed car and boat route to Basin shelter. F enters the nearest vehicle or exits the current one. Only the rescue car starts the clock. WASD drives and Space brakes. Vehicles, people, stairs, street furniture and shops are solid. Drivers stop for you and sound their horns after a wait. Impact shake follows Camera shake. |
 | Helicopter | Space and Shift change altitude. W and S fly forward and back, A and D turn, Q and E move sideways. Follow the bearing to a raft. Hover within 4.5 m horizontally, lower than 28 m above it, then press F to winch. L toggles the lamp, H aligns the camera and C cycles views. |
 | Varuna jet or Nimbus plane | Takeoff starts assisted. C cycles six views. W and S pitch down and up. A and D bank. Using pitch or bank takes manual control. Shift adds power, Space reduces it. G operates the gear and R restarts. A crash costs 15 seconds and returns you to your last scored ring or the runway. Walk inside with W and S in cabin view. |
-| Ash Run | Use the helicopter controls to lift five groups in 210 seconds. Keep an eye on temperature and ash. Move away from the plume to recover power. R retries. Low disables the inset camera. |
+| Ash Run | Use the helicopter controls to lift five groups in 210 seconds. Keep an eye on temperature and ash. Move away from the plume to recover power. Turn back when the shore warning appears. The last rescue, timeout or engine failure ends the run. R retries. Low disables the inset camera. |
 
 ## Storm Studio
 
@@ -126,10 +126,8 @@ Use npm run dev to work on the source, npm run build to type-check and rebuild, 
 
 After every change, run `node checks/fixes.mjs` with the dev server on port 5173, or put `PORT=...` in front of it for another port. It tests the eight bugs that were fixed after the first version and takes a minute or two. Every line has to say PASS.
 
+With the dev server on port 5174, run `PORT=5174 node checks/next-features.mjs` to check mission results, input, preferences and Studio replay across graphics levels. Use `PORT=5174 node checks/next.mjs review phone` to capture the four touch layouts in each destination.
+
 For the hands-free tests, run `node checks/hands-unit.mjs`. With the game running on port 4173, try `sh checks/local.sh packaged hf-privacy 'mode=street&skip' 100 hands` and repeat with `hf-phone`, `hf-missing`, `hf-bench-drive-High` or `hf-bench-drive-Low`. For a reproducible performance test, include the matching quality and the study flag in the URL as described in PERFORMANCE.md. The harness uses a canvas stream and simulated speech events. It never needs your real camera or microphone.
 
 All checks use a temporary browser context. The automatic test player is excluded from the packaged game. All rendering and audio synthesis run locally. Game assets are local. There are no ads or analytics. The optional voice commands use the browser speech service.
-
-### Playing on a small screen
-
-Move the stick or use WASD to leave the city orbit. F enters the nearest vehicle. Only the rescue car starts the delivery. On the map, in Pause or with the tab hidden, sound stops. Edit your player from Pause and use Cancel or Esc to undo changes. Ash Run guides you back if you pass the shore and ends on the fifth rescue or at timeout.
