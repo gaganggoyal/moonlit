@@ -82,7 +82,7 @@ function objective(n: Night, air: Supplies, w?: World): Task {
         ? 'Tap Reset to retry'
         : 'R to retry',
       brief:
-        'Follow the gold rings over the mountains. Fly through their centres to score. A missed ring moves the target to the next one.',
+        'Crashes cost 15 seconds. Missed rings add 5 seconds. Follow the gold rings over the mountains. Fly through their centres to score. A missed ring moves the target to the next one.',
     }
   }
   if (zone === 'city') {
@@ -259,7 +259,6 @@ export function navigation(night: Night, air: Supplies) {
       if (large) {
         root.scrollTop = el('briefing').parentElement!.scrollTop = 0
         const street = session.zone === 'street' || session.zone === 'stairs'
-        const finished = street && w?.street.delivery.complete
         el('mission-brief').textContent = task.brief
         list.hidden = !street
         if (street) {
@@ -273,7 +272,7 @@ export function navigation(night: Night, air: Supplies) {
         }
         el('key-goal').hidden = !task.goal
         el('key-foe').hidden = session.zone !== 'roof' || session.watch
-        resume.textContent = finished ? 'Keep exploring' : 'Resume'
+        resume.textContent = session.returnTo !== 'play' ? 'Back to results' : 'Resume'
         el('play-street').textContent = street ? 'Restart street rescue' : 'Start street rescue'
         el('play-roof').hidden = session.zone === 'roof' && !session.watch
         el('play-rescue').hidden = session.zone === 'helicopter'

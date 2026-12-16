@@ -59,7 +59,7 @@ export function HandsFree() {
       setMotion('')
       mic.current?.reset()
     }
-    if (mode==='lost' || mode==='won' || mode==='player') off()
+    if (mode==='result' || mode==='lost' || mode==='won' || mode==='player') off()
   },[mode,zone])
   function act(source:Source, command:Intent) {
     send(source,command)

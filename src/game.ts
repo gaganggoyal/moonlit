@@ -229,8 +229,13 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
       const url = new URL(location.href)
       url.searchParams.set('mode', 'roof')
       url.searchParams.set('skip', '')
+      url.searchParams.delete('watch')
       location.replace(url)
     }
+  }
+  session.cargo = () => {
+    world?.heli.down('KeyF')
+    session.show('play')
   }
   session.canWinch = () => !!world && (
     (world.heli.nearest < 4.5 && world.heli.p.y - world.heli.rescue.position.y < 28) ||
@@ -242,7 +247,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
       return
     }
     if (session.screen === 'map') {
-      if (key === 'Escape' || key === 'Map' || key === 'Tab') session.show('play')
+      if (key === 'Escape' || key === 'Map' || key === 'Tab') session.show(session.returnTo)
       return
     }
     if ((key === 'Map' || key === 'Tab') && !session.needsSetup && !studio.open &&

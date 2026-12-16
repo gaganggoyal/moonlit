@@ -97,7 +97,7 @@ export class Delivery {
     const stop = stops[this.stage]
     if (!stop) return
     if (this.stage && (this.elapsed += dt) >= deadline) {
-      session.finish('Rescue time expired', deadline, false)
+      session.finish('Rescue time expired', deadline, false, 'street')
       return
     }
     if (ride === stop.ride && (stop.board || Math.hypot(stop.x - p.x, stop.z - p.z) <= pickupRadius)) {
@@ -108,7 +108,7 @@ export class Delivery {
       if (next) this.marker.position.set(next.x, 0, next.z)
       else {
         store('deliveries', String(Number(read('deliveries', '0')) + 1))
-        session.finish('Evacuees ashore', this.elapsed, true)
+        session.finish('Evacuees ashore', this.elapsed, true, 'street')
       }
     }
   }

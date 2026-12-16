@@ -1,3 +1,4 @@
+import { input } from './input'
 import credits from './CREDITS.md?raw'
 import { room, flying } from './world/lobby'
 import React, { useState } from 'react'
@@ -276,6 +277,7 @@ export function Pause() {
           Resume
         </button>
         <nav className="pauseTools">
+          <button onClick={() => input.restart()}>Restart</button>
           <button onClick={() => session.show('hands')}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M7 12V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-13 4l-4-7a1.7 1.7 0 0 1 3-1l2 3z" />

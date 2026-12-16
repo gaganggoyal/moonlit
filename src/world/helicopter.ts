@@ -318,6 +318,8 @@ export class Helicopter {
         this.rescued = true
         this.carrying = false
         this.rescue.visible = false
+        if (!ash && !w.studio.open)
+          session.finish(this.crate ? 'Cargo secured' : 'Survivor safe', t, true, this.crate ? 'cargo' : 'helicopter')
         w.audio.play(480, 960, 0.8, 0.3)
       }
     }

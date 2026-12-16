@@ -111,16 +111,18 @@ export type Screen = 'result' | 'hands' | 'play' | 'map' | 'player' | 'pause' | 
 const subs = new Set<() => void>()
 export const session = {
   zone: 'roof',
+  returnTo: 'play' as Screen,
+  cargo: () => {},
   result: { title: '', seconds: 0, best: 0, won: false },
-  finish(title: string, seconds: number, won: boolean) {
-    const key = 'time.' + this.zone
+  finish(title: string, seconds: number, won: boolean, category = this.zone) {
+    const key = 'time.' + category
     let best = Number(read(key))
     if (won && (!best || seconds < best)) {
       best = seconds
       store(key, String(seconds))
     }
     this.result = { title, seconds, best, won }
-    this.show('result')
+    this.show(this.zone === 'roof' ? won ? 'won' : 'lost' : 'result')
   },
   canWinch: () => false as boolean,
   controlContext: () => ({ride: 0, stairs: false, near: -1, cabin: false, orbit: true}),
@@ -147,6 +149,7 @@ export const session = {
   score: 0,
   wave: 1,
   show(s: Screen) {
+    if (s === 'map') this.returnTo = ['result','won','lost'].includes(this.screen) ? this.screen : 'play'
     this.screen = s
     this.syncAudio()
     this.sharePresence()
@@ -336,20 +339,37 @@ export function Editor() {
     </form>
   )
 }
+const missions = ['roof', 'street', 'helicopter', 'jet', 'plane', 'ash']
+const missionNames = ['Rooftop 7', 'Street rescue', 'Helicopter rescue', 'Varuna jet', 'Nimbus plane', 'Ash Run']
+function Results() {
+  const { title, seconds, best, won } = session.result
+  const zone = session.zone === 'stairs' ? 'street' : session.zone
+  const index = missions.indexOf(zone), next = (index + 1) % missions.length
+  const time = (v: number) => Math.floor(v / 60) + ':' + (Math.floor(v * 10) % 600 / 10).toFixed(1).padStart(4,'0')
+  return <section className="panel center results" role="dialog" aria-label="Mission results">
+    <small>{missionNames[index]}　/　{won ? 'Complete' : 'Run ended'}</small>
+    <h1>{title || 'The roof fell'}</h1>
+    <div className="times">
+      <div><small>Your time</small>{time(seconds)}</div>
+      <div><small>Best time</small>{best ? time(best) : '—'}</div>
+    </div>
+    {zone === 'roof' && <div>Wave {session.wave} · {session.score} pts · Best {read('best', '0')}</div>}
+    {zone === 'roof' && won && <button onClick={() => session.endless()}>Continue endless</button>}
+    {zone === 'helicopter' && title === 'Survivor safe' &&
+      <button onClick={() => session.cargo()}>Continue to cargo</button>}
+    <button className="primary" onClick={() => input.restart()}>{zone === 'roof' ? 'New night' : 'Retry'}</button>
+    <button onClick={() => {
+      session.watch = false
+      session.travel(missions[next])
+      if (!next) input.restart()
+    }}>Next · {missionNames[next]}</button>
+    <button onClick={() => session.show('map')}>Map</button>
+  </section>
+}
 export function Panels() {
   const mode = useScreen()
   if (mode === 'player') return <Editor />
-  if (mode === 'result') {
-    const { title, seconds, best, won } = session.result
-    return <div className="panel center">
-      <small>{won ? 'Mission complete' : 'Mission failed'}</small>
-      <h1>{title}</h1>
-      <div>Time {seconds.toFixed(1)} s　·　Best {best ? best.toFixed(1) + ' s' : '—'}</div>
-      <button className="primary" onClick={() => input.restart()}>Retry</button>
-      <button onClick={() => session.travel('roof')}>Next · Rooftop 7</button>
-      <button onClick={() => session.show('map')}>Map</button>
-    </div>
-  }
+  if (mode === 'result' || mode === 'won' || mode === 'lost') return <Results />
   if (mode === 'perk')
     return (
       <div className="panel center">
@@ -367,22 +387,6 @@ export function Panels() {
             {v}
           </button>
         ))}
-      </div>
-    )
-  if (mode === 'lost' || mode === 'won')
-    return (
-      <div className="panel center">
-        <small>
-          {session.profile.base}　 /　 {session.profile.name}
-        </small>
-        <h1>{mode === 'won' ? 'You held until dawn' : 'The roof fell'}</h1>
-        <div>
-          Wave {session.wave}　·　{session.score} pts　·　Best {read('best', '0')}
-        </div>
-        {mode === 'won' && <button onClick={() => session.endless()}>Continue endless</button>}
-        <button className="primary" onClick={() => input.restart()}>
-          New night
-        </button>
       </div>
     )
   if (mode === 'controls') return <Guide />

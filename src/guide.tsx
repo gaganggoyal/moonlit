@@ -116,7 +116,7 @@ function guide(touch: boolean): Page {
         ? (touch
           ? 'Move the stick up or down to walk. Tap View to return outside.'
           : 'Walk along the aisle with W and S. Press C to leave the cabin.')
-        : 'Takeoff is automatic. ' +
+        : 'A crash costs 15 seconds. Each missed ring costs 5 seconds. Takeoff is automatic. ' +
           (touch
             ? 'Wait until airborne, then pull the stick down gently to climb.'
             : 'Wait until airborne. Tap S to raise the nose. W, A, S or D switches to manual flight.'),

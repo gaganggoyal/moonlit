@@ -521,6 +521,10 @@ export class Flight {
         w.audio.play(470, 820, 0.56, 0.19)
       } else if (p.z < gate.position.z - 44) this.index++
     }
+    if (this.index >= this.rings.length && !w.studio.open && !params.has('alpine')) {
+      const misses = this.rings.length - this.passed
+      session.finish(this.passed + ' of 12 rings', this.elapsed + this.penalty + misses * 5, this.passed > 0)
+    }
     if ((this.audio -= dt) <= 0) {
       this.audio = 0.38
       w.audio.play(211 + this.speed, 157 + this.speed, 0.61, 0.11, true, 0, 0.21)

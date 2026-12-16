@@ -31,6 +31,7 @@ export class Night {
   seenRunner = false
   foes: Foe[] = []
   wave = 1
+  runTime = 0
   elapsed = 0
   next = 0
   spawned = 0
@@ -249,6 +250,7 @@ export class Night {
       }
     }
     if (session.watch) return
+    this.runTime += dt
     this.zombies.prepare()
     this.nextVoice -= dt
     if (this.dawn > 0) {
@@ -257,7 +259,7 @@ export class Night {
       weather.strength.value = 1 - d * 0.89
       if (this.dawn > 7.6) {
         this.record()
-        session.show('won')
+        session.finish('You held until dawn', this.runTime, true)
       }
       return
     }
@@ -316,7 +318,7 @@ export class Night {
           if (this.hp <= 0) {
             this.hp = 0
             this.record()
-            session.show('lost')
+            session.finish('The roof fell', this.runTime, false)
             return
           }
         }

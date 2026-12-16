@@ -6,7 +6,7 @@
   --mono: ui-monospace, 'SF Mono', Menlo, monospace;
   --title: 'Avenir Next', system-ui, sans-serif;
 }
-body:is([data-screen='pause'], [data-screen='perk'], [data-screen='won'], [data-screen='lost'])
+body:is([data-screen='result'], [data-screen='pause'], [data-screen='perk'], [data-screen='won'], [data-screen='lost'])
   #root:after,
 body[data-screen='player'] #root:after {
   content: '';
@@ -591,4 +591,15 @@ body[data-screen='player'] #root:after {
   .panel button {
     transition: none;
   }
+}
+
+.results .times {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.results .times div {border-block:1px solid var(--line);padding:14px 0;color:var(--sea);font:700 26px var(--mono)}
+.results .times small {display:block;color:#c1dbe3;letter-spacing:.1em;margin-bottom:6px}
+body:is([data-screen='won'],[data-screen='lost'],[data-screen='result']) #ui {display:none}
+@media(max-height:490px){
+  .panel.results {width:min(92vw,520px);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+  .results :is(h1,small,.times) {grid-column:1/-1}
+  .results .times div {padding:4px 0;font-size:19px}
+  .results h1 {font-size:22px}
 }
