@@ -96,6 +96,7 @@ export function flood(scene: T.Scene, gl: T.WebGLRenderer) {
   }
   const asphalt = new T.MeshStandardMaterial({ roughness: 0.47, metalness: 0.06 })
   const planar = { value: 1 }
+  asphalt.onBeforeCompile = (s) => {
   const fields = {
     mainRoad: { value: albedo('wet_asphalt') },
     verge: { value: albedo('wet_ground') },
@@ -108,7 +109,6 @@ export function flood(scene: T.Scene, gl: T.WebGLRenderer) {
     waveMap: { value: atlas('raindrops_normal_512') },
     planar,
   }
-  asphalt.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, weather, material.uniforms, fields)
     s.vertexShader =
       'varying vec3 roadP;\n' +

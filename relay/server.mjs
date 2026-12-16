@@ -1,6 +1,9 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
-import { randomUUID } from 'node:crypto'
+import { randomUUID, createHash } from 'node:crypto'
+import { gzip } from 'node:zlib'
+import { promisify } from 'node:util'
+const compress = promisify(gzip)
 import { WebSocketServer } from './vendor/ws/wrapper.mjs'
 const types = {
   html: 'text/html; charset=utf-8',
@@ -24,11 +27,24 @@ const server = createServer(async (req, res) => {
     const path = req.url.split('?')[0].replace(/^\/$/, '/index.html')
     if (!/^\/(?:assets\/(?:[a-zA-Z0-9_-]+\/)*)?[\w.-]+\.[a-z0-9]+$/.test(path)) throw Error()
     const file = await readFile(new URL('../dist' + path, import.meta.url))
-    res.writeHead(200, {
+    const hashed = /^\/assets\/[\w.-]+-[\w-]{8}\.(js|css|wasm|hdr)$/.test(path)
+    const zip = /\.(js|css|wasm|hdr)$/.test(path) &&
+      /(?:^|,)\s*gzip(?:\s*;\s*q=(?!0(?:\.0*)?(?:,|$))[.0-9]+)?\s*(?:,|$)/i.test(req.headers['accept-encoding'] || '')
+    const etag = 'W/"' + createHash('sha256').update(file).digest('base64url') + '"'
+    const headers = {
       'Content-Type': types[path.split('.').pop()] || 'application/octet-stream',
-      'Cache-Control': 'no-store',
-    })
-    res.end(file)
+      'Cache-Control': hashed ? 'public, max-age=31536000, immutable' : 'no-cache',
+      Vary: 'Accept-Encoding',
+      ETag: etag,
+    }
+    if (req.headers['if-none-match'] === etag) {
+      res.writeHead(304, headers)
+      return res.end()
+    }
+    const body = zip ? await compress(file) : file
+    if (zip) headers['Content-Encoding'] = 'gzip'
+    res.writeHead(200, { ...headers, 'Content-Length': body.length })
+    res.end(body)
   } catch {
     res.writeHead(404)
     res.end('Game file unavailable')

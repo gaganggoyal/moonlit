@@ -22,14 +22,17 @@ export class World {
   scene = new T.Scene()
   camera = new T.PerspectiveCamera(57, 1, 0.085, 9000)
   sky = skyDome(this.scene)
-  ring = makeRing(this.scene)
+  ring?: ReturnType<typeof makeRing>
   particles = drops(this.scene)
   light = new T.DirectionalLight(0x98dfff, 1.9)
   hemi = new T.HemisphereLight(0xbcdfff, 0x49302e, 1.32)
   ash?: Ash
   flight?: Flight
   sea
-  street: Street
+  district?: Street
+  get street() {
+    return this.district ??= new Street(this)
+  }
   heli: Helicopter
   hud = document.getElementById('world')!
   stick = input.stick
@@ -49,7 +52,6 @@ export class World {
     public studio: Studio,
   ) {
     this.sea = flood(this.scene, gl)
-    this.street = new Street(this)
     this.heli = new Helicopter(this)
     this.sky.scale.setScalar(12)
     this.sky.layers.enable(1)
@@ -71,8 +73,11 @@ export class World {
       '<div id="net"></div><div id="area"></div><div id="readouts"></div><div id="help"></div>'
   }
   enter(mode: string) {
-    this.street.delivery.reset()
-    this.street.traffic.reset()
+    if (this.district) {
+      this.district.delivery.reset()
+      this.district.traffic.reset()
+      this.district.avatar.root.visible = this.district.spray.visible = false
+    }
     if (!flying(mode)) this.airspace.leave()
     haze.value = 0
     this.t = 0
@@ -86,8 +91,7 @@ export class World {
     this.yaw = 0
     this.pitch = -0.52
     if (mode === 'street' || mode === 'stairs') this.street.enter(mode)
-    this.street.avatar.root.visible = false
-    this.street.spray.visible = false
+
     this.sea.motion.set(0, 0, 0, 0)
     this.sea.air.set(0, 0, 0, 0)
     this.sea.beam.z = 0
@@ -166,7 +170,7 @@ export class World {
     }
     if (this.profile !== session.profile) {
       this.profile = session.profile
-      this.street.updateProfile()
+      this.district?.updateProfile()
       this.heli.model.update()
     }
     weather.wet.value = views.still
@@ -288,11 +292,18 @@ export class World {
     }
     this.light.castShadow = shadow
     this.airspace.tick(dt)
-    this.street.updateSigns()
-    if (p.z > -1090) this.street.updateLife(t)
-    this.ring.map.visible = p.z > -1260 && p.x < 1100
+    // The volcano is outside the city. High survey and runway views need the
+    // skyline, but street-level models only come into range near the ground.
+    const city = p.z > -1260 && p.x < 1100 && this.mode !== 'ash'
+    const close = city && p.z > -830 && p.y < 105 && p.x > -388 && p.x < 510
+    if (city) this.ring ??= makeRing(this.scene)
+    if (this.ring) this.ring.map.visible = city
+    if (onFoot || close || this.mode === 'helicopter') {
+      this.street.updateSigns()
+      this.street.updateLife(t)
+    } else if (this.district) this.district.district.visible = false
     this.sky.position.copy(p)
-    if (this.ring.map.visible) this.ring.stream(cam, t)
+    if (city) this.ring!.stream(cam, t)
     this.particles.rain.instanceCount = presets[session.active as Quality].drops
     this.particles.spray.instanceCount = Math.round(this.particles.rain.instanceCount * 0.0475)
     if (this.mode === 'ash') {

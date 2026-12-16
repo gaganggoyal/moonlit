@@ -59,11 +59,8 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
     box(structures, metal, 0, 0.002, i, 28, 0.002, 0.021)
   }
   const shed = surface(0xaab2ba, 0.62, 0.32)
-  shed.map = albedo('rusty_corrugated')
-  shed.normalMap = normalMap('rusty_corrugated')
-  shed.normalScale.set(0.7, 0.7)
   const cabinet = surface(0x748494, 0.44, 0.19)
-  cabinet.map = albedo('painted_metal')
+
   for (const [x, z, w, d, h] of obstacles) {
     box(structures, x === -9 ? shed : cabinet, x, h * 0.5, z, w, h, d)
     for (const dir of [-1, 1])
@@ -79,7 +76,19 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
     }
   }
   bake(structures)
-  decorate(scene)
+  let decorated = false
+  function prepareRoof() {
+    if (decorated) return
+    decorated = true
+    shed.map = albedo('rusty_corrugated')
+    shed.normalMap = normalMap('rusty_corrugated')
+    shed.normalScale.set(.7, .7)
+    cabinet.map = albedo('painted_metal')
+    decorate(scene)
+    scene.traverse(o => {
+      if (o instanceof T.PointLight && !accents.includes(o)) accents.push(o)
+    })
+  }
   skyLight.intensity = 0.67
   sun.color.set(0x8bdfff)
   sun.intensity = 1.54
@@ -170,7 +179,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
     },
   )
   session.controlContext = () => ({
-    stairs: !!world?.street.tiers, ride: world?.street.ride ?? 0, near: world?.street.closest() ?? -1,
+    stairs: !!world?.district?.tiers, ride: world?.district?.ride ?? 0, near: world?.district?.closest() ?? -1,
     cabin: world?.flight?.view === 4, orbit: world?.auto ?? true,
   })
   session.travel = (mode) => {
@@ -577,6 +586,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
         if (first) ready()
         return
       }
+      prepareRoof()
       if (profile !== session.profile) {
         hero.root.removeFromParent()
         hero.root.traverse((o) => {

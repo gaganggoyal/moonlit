@@ -48,7 +48,6 @@ export const atlas = (name: string, color = false) => tex('generated/' + name + 
 let decoder: KTX2Loader
 export function initSurfaces(gl: T.WebGLRenderer) {
   decoder = new KTX2Loader(decoders).setTranscoderPath('./assets/basis/').setWorkerLimit(2).detectSupport(gl)
-  decoderKit('basis').catch(() => {})
   return () => decoder.dispose()
 }
 
