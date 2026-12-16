@@ -138,6 +138,7 @@ export const session = {
   muted: read('muted') === '1',
   mute: () => {},
   syncAudio: () => {},
+  sharePresence: () => {},
   shake: Number(read('shake', '0.65')),
   choose: (i: number) => {},
   endless: () => {},
@@ -148,6 +149,7 @@ export const session = {
   show(s: Screen) {
     this.screen = s
     this.syncAudio()
+    this.sharePresence()
     if (s !== 'play' && document.pointerLockElement) document.exitPointerLock()
     document.body.dataset.screen = s
     subs.forEach((cb) => cb())

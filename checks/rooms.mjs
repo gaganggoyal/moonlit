@@ -2,7 +2,7 @@ import WebSocket from '../relay/vendor/ws/wrapper.mjs'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
 import {setTimeout as pause} from 'node:timers/promises'
-const prefix='127.0.0.1:4173'
+const prefix='127.0.0.1:'+(process.env.PORT || 4173)
 const clients=[]
 async function open(join){
  const client=new WebSocket('ws://'+prefix+'/sky',{origin:'http://'+prefix})
@@ -23,6 +23,12 @@ try{
  const elsewhere=await open('MISTS')
  await once(elsewhere,'message')
  let leaks=0;elsewhere.on('message',()=>leaks++)
+ elsewhere.send(JSON.stringify({kind:'jet',name:'Asha',p:[1,2,3],q:[0,0,0,1],paused:true}))
+ await pause(60)
+ const late = await open('MISTS')
+ const snapshot = await new Promise(resolve=>late.on('message',m=>{const a=JSON.parse(m);if(a.id)resolve(a)}))
+ assert(snapshot.paused && snapshot.p[1]===2)
+ console.log('Newcomer received the paused pilot.')
  const frame=JSON.stringify({kind:'jet',name:'Asha',p:[0,231,42],q:[0,0,0,1]})
  const arrivals=clients.slice(1,8).map(c=>once(c,'message'))
  clients[0].send(frame)

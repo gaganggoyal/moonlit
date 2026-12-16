@@ -6,6 +6,7 @@ import type { World } from './index'
 import { flying, room } from './lobby'
 export { flying }
 type Peer = {
+  paused: boolean
   kind: string
   model: T.Group
   tag: T.Sprite
@@ -29,6 +30,7 @@ export class Airspace {
   rtt = 0
   last = 0
   constructor(public w: World) {
+    session.sharePresence = () => this.broadcast()
     room.join = (code) => this.join(code)
     room.leave = () => this.leave()
     window.addEventListener('pagehide', () => this.leave())
@@ -87,6 +89,7 @@ export class Airspace {
         room.code = code
         this.last = 0
         this.ping = -2000
+        this.broadcast()
         this.rtt = 0
         this.report()
         return
@@ -105,7 +108,7 @@ export class Airspace {
       let peer = this.peers.get(a.id)
       const pos = new V().fromArray(a.p),
         q = new T.Quaternion().fromArray(a.q).normalize()
-      if (!peer || peer.kind !== a.kind) {
+      if (!peer || peer.kind !== a.kind || peer.paused !== !!a.paused) {
         this.remove(a.id)
         const source =
           a.kind === 'jet' || a.kind === 'plane'
@@ -125,7 +128,7 @@ export class Airspace {
           c.font = 'bold 41px system-ui'
           c.textAlign = 'center'
           c.fillStyle = 'white'
-          c.fillText(filter(text) || !text ? 'Pilot' : text, 192, 50, 357)
+          c.fillText((filter(text) || !text ? 'Pilot' : text) + (a.paused ? ' · PAUSED' : ''), 192, 50, 357)
         })
         const tag = new T.Sprite(
           new T.SpriteMaterial({
@@ -139,6 +142,7 @@ export class Airspace {
         tag.renderOrder = 25
         this.w.scene.add(tag, model)
         peer = {
+          paused: !!a.paused,
           kind: a.kind,
           model,
           tag,
@@ -151,7 +155,7 @@ export class Airspace {
         this.report()
       }
       const dt = t - peer.last
-      if (dt > 8)
+      if (!peer.paused && dt > 8)
         peer.velocity
           .subVectors(pos, peer.goal)
           .multiplyScalar(1000 / dt)
@@ -164,24 +168,21 @@ export class Airspace {
   report() {
     update(room.code + '   ·   ' + (1 + this.peers.size) + '/8 PILOTS   ·   ' + this.rtt + ' ms')
   }
+  broadcast() {
+    const w = this.w, ws = this.socket
+    if (!room.code || !ws || ws.readyState !== 1 || !flying(w.mode)) return
+    const root = w.mode === 'jet' || w.mode === 'plane' ? w.flight!.model.root : w.heli.model.root
+    this.last = performance.now()
+    ws.send(JSON.stringify({
+      name: session.profile.name, kind: w.mode,
+      p: root.position.toArray(), q: root.quaternion.toArray(),
+      paused: session.screen !== 'play' || document.hidden,
+    }))
+  }
   tick(dt: number) {
-    const w = this.w,
-      t = performance.now(),
-      ws = this.socket
+    const w = this.w, t = performance.now(), ws = this.socket
     if (!room.code || !ws || ws.readyState !== 1) return
-    const flight = w.mode === 'jet' || w.mode === 'plane',
-      root = flight ? w.flight!.model.root : w.heli.model.root
-    if (t - this.last >= 50) {
-      this.last = t
-      ws.send(
-        JSON.stringify({
-          name: session.profile.name,
-          kind: w.mode,
-          p: root.position.toArray(),
-          q: root.quaternion.toArray(),
-        }),
-      )
-    }
+    if (t - this.last >= 50) this.broadcast()
     if (t - this.ping > 1000) {
       this.ping = t
       ws.send(JSON.stringify({ ping: t }))
@@ -201,7 +202,7 @@ export class Airspace {
       const gear = model.getObjectByName('gear')
       if (gear) gear.visible = model.position.y < 65
       const distance = w.camera.position.distanceTo(model.position)
-      model.visible = age < 6 && distance < 2800
+      model.visible = (peer.paused || age < 6) && distance < 2800
       tag.visible = model.visible && distance < 1250 && !w.studio.open
       tag.position.copy(model.position)
       tag.position.y += 4.6 + 0.04 * distance

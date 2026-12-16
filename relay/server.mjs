@@ -75,8 +75,9 @@ wss.on('connection', (client) => {
       clearTimeout(timer)
       room = rooms.get(code) || new Map()
       rooms.set(code, room)
-      room.set(client, id)
+      room.set(client, null)
       send(client, { ready: id, code })
+      for (const snapshot of room.values()) if (snapshot) send(client, snapshot)
       return
     }
     if (Number.isFinite(packet.ping)) {
@@ -94,7 +95,8 @@ wss.on('connection', (client) => {
       )
     )
       return
-    state = { id, kind, name: name.slice(0, 16), p, q }
+    state = { id, kind, name: name.slice(0, 16), p, q, paused: packet.paused === true }
+    room.set(client, state)
     for (const other of room.keys()) if (client !== other) send(other, state)
   })
   client.on('close', () => {
