@@ -132,6 +132,7 @@ export const session = {
     !read('profile') &&
     !['mode', 'skip', 'wet', 'pool', 'watch', 'target', 'clean', 'bench'].some((k) => params.has(k)),
   action: (name: string) => {},
+  dragFire: (_dx: number, _dy: number) => {},
   stick: (x: number, y: number) => {},
   quality: 'Auto',
   active: 'High',

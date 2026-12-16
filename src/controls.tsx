@@ -5,6 +5,7 @@ import React, { useState } from 'react'
 import { session, useScreen, useZone } from './profile'
 
 export function Controls() {
+  const finger = React.useRef({x:0, y:0})
   const mode = useScreen(), zone = useZone(),
     [silenced, setSilenced] = useState(session.muted)
   React.useEffect(() => {
@@ -103,7 +104,14 @@ export function Controls() {
           <span />
         </div>
         {!exploring && (
-          <button id="fire" onPointerDown={command('Fire')} onLostPointerCapture={() => act('Release')}>
+          <button id="fire" onPointerDown={e => {
+            finger.current = {x:e.clientX, y:e.clientY}
+            command('Fire')(e)
+          }} onPointerMove={e => {
+            if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
+            session.dragFire(e.clientX - finger.current.x, e.clientY - finger.current.y)
+            finger.current = {x:e.clientX, y:e.clientY}
+          }} onLostPointerCapture={() => act('Release')}>
             Fire
           </button>
         )}

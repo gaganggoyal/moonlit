@@ -329,7 +329,9 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
       session.show('player')
       return
     }
-    if (key === 'KeyQ') night.cycle()
+    if (/^Digit[123]$/.test(key)) night.cycle(Number(key[5]) - 1)
+    else if (key === 'Previous') night.cycle((night.gun + 2) % 3)
+    else if (key === 'KeyQ') night.cycle()
     else if (key === 'KeyR') night.load()
     else if (key === 'KeyF') {
       const v = cam.getWorldDirection(new V())
@@ -343,6 +345,18 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
     input.stick.set(x, y)
     intro.skip()
   }
+  session.dragFire = (dx, dy) => {
+    if (session.screen === 'play' && !studio.playing) input.aim(move, dx * 2.2, dy * 2.2)
+  }
+  let wheelAt = -Infinity
+  canvas.addEventListener('wheel', (e) => {
+    if (!e.deltaY || e.ctrlKey || session.zone !== 'roof' || session.screen !== 'play' ||
+        session.needsSetup || studio.open || session.watch) return
+    e.preventDefault()
+    if (e.timeStamp - wheelAt < 120) return
+    wheelAt = e.timeStamp
+    session.action(e.deltaY > 0 ? 'KeyQ' : 'Previous')
+  }, { ...opts, passive: false })
   function saveFrame() {
     if (!capture) return
     capture = false

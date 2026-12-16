@@ -178,11 +178,11 @@ function guide(touch: boolean): Page {
   if (!session.watch) {
     keys.push(
       ...(touch
-        ? [['Fire', 'Hold to fire'], ['Reload', 'Reload'], ['Swap', 'Switch equipment'], [
+        ? [['Fire', 'Hold to fire, slide to aim'], ['Reload', 'Reload'], ['Swap', 'Switch equipment'], [
           'Strike',
           'Call air support',
         ]]
-        : [['Click', 'Hold to fire'], ['R', 'Reload'], ['Q', 'Switch equipment'], [
+        : [['Click', 'Hold to fire'], ['R', 'Reload'], ['Q / Wheel', 'Cycle equipment'], ['1 / 2 / 3', 'Rifle, shotgun, flare'], [
           'F',
           'Call air support',
         ]]) as Key[],

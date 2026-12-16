@@ -153,8 +153,9 @@ export class Night {
     this.spawned++
     return a
   }
-  cycle() {
-    this.gun = (this.gun + 1) % 3
+  cycle(slot = (this.gun + 1) % 3) {
+    if (slot === this.gun) return
+    this.gun = slot
     this.reload = 0
     this.cool = 0.22
     this.audio.play(390, 190, 0.15, 0.11, true)

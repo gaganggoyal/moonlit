@@ -65,7 +65,7 @@ function Game() {
         <div id="stats" />
         <div id="cross" />
         <div id="keys">
-          <b>W</b> Forward　 <b>S</b> Back　 <b>A</b> Left　 <b>D</b> Right　 <b>Click</b> Fire　 <b>/</b> Controls　 <b>Esc</b> Pause
+          <b>W</b> Forward　 <b>S</b> Back　 <b>A</b> Left　 <b>D</b> Right　 <b>Click</b> Fire　 <b>Q</b> Swap　 <b>R</b> Reload　 <b>Shift</b> Dash　 <b>/</b> Controls　 <b>Esc</b> Pause
         </div>
       </div>
       <div id="world" />
