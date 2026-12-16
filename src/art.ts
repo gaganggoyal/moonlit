@@ -139,43 +139,15 @@ export function guard(scene: T.Scene, p: Profile) {
   oval(torso, shell, 0, 0.507, -0.017, 0.355, 0.214, 0.237)
   box(torso, boot, 0, 0.033, 0, 0.605, 0.117, 0.416, 0.053)
   for (let i = -2; i < 3; i++) box(torso, cloth, i * 0.113, 0.06, 0.202, 0.101, 0.152, 0.067, 0.016)
-  // Folded oilskin hood over a high storm collar
-  const rings = [
-    [0.553, 0.235],
-    [0.578, 0.266],
-    [0.61, 0.249],
-    [0.622, 0.244],
-    [0.66, 0.215],
-    [0.68, 0.211],
-    [0.7, 0.192],
-    [0.75, 0.18],
-    [0.848, 0.186],
-    [0.936, 0.17],
-    [1.013, 0.13],
-    [1.044, 0.074],
-    [1.05, 0.001],
-  ]
-  if (p.kit === 3 && p.head === 0) {
-    const hood = mesh(
-      torso,
-      new T.LatheGeometry(
-        rings.map(([y, r]) => new T.Vector2(r, y)),
-        32,
-      ),
-      shell,
-      0,
-      0,
-      -0.04,
-    )
-    hood.scale.z = 1.14
-    hood.rotation.x = -0.055
-  } else {
+  // Fold the jacket hood below the hairline.
+  if (p.kit === 3) oval(torso, shell, 0, .59, .105, .253, .115, .198)
+  {
     cyl(torso, skin, 0, 0.695, -0.03, 0.105, 0.21)
     oval(torso, skin, 0, 0.824, -0.058, 0.158, 0.189, 0.161)
     for (const s of [-1, 1]) oval(torso, skin, s * 0.155, 0.817, -0.037, 0.027, 0.048, 0.028)
-    oval(torso, hair, 0, 0.913, -0.019, 0.17, 0.123, 0.17)
+    if (!p.head) oval(torso, hair, 0, 0.913, -0.019, 0.17, 0.123, 0.17)
     oval(torso, hair, 0, 0.824, 0.04, 0.151, 0.128, 0.104)
-    if (p.hair === 1)
+    if (!p.head && p.hair === 1)
       for (let i = 0; i < 24; i++)
         oval(
           torso,
@@ -187,7 +159,7 @@ export function guard(scene: T.Scene, p: Profile) {
           0.064,
           0.066,
         )
-    if (p.hair === 2) oval(torso, hair, 0, 0.837, 0.194, 0.101, 0.096, 0.095)
+    if (p.head !== 2 && p.hair === 2) oval(torso, hair, 0, 0.837, 0.194, 0.101, 0.096, 0.095)
     if (p.head === 1) {
       oval(torso, shell, 0, 0.956, -0.04, 0.181, 0.113, 0.191)
       oval(torso, accent, 0, 0.918, -0.186, 0.17, 0.016, 0.157)
