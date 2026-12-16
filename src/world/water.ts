@@ -234,13 +234,16 @@ export function flood(scene: T.Scene, gl: T.WebGLRenderer) {
     update(c: T.PerspectiveCamera, interval: number, street = false) {
       road.visible = street
       plane.visible = !street
-      planar.value = +(session.active === 'High' && !safe)
+      const medium = street && session.active === 'Medium' && session.reflect
+      planar.value = +((session.active === 'High' || medium) && !safe)
+      if (medium) interval = 6
       plane.material = planar.value ? material : openWater
       if (!planar.value) return
       const w = interval === 1 ? 768 : interval === 2 ? 512 : 320
       if (street) {
-        const width = Math.ceil(gl.domElement.width / 2),
-          height = Math.ceil(gl.domElement.height / 2)
+        const divisor = medium ? 4 : 2
+        const width = Math.ceil(gl.domElement.width / divisor),
+          height = Math.ceil(gl.domElement.height / divisor)
         if (rt.width !== width || rt.height !== height) rt.setSize(width, height)
       } else if (import.meta.env.DEV && new URLSearchParams(location.search).has('film')) {
         interval = 1

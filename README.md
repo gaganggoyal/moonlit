@@ -23,6 +23,10 @@ Choose **Street rescue** to make a delivery or **Rooftop defense** to survive te
 
 Press **Tab** or tap **Map** during play to pause and see the full route and checklist. Resume with Tab, Escape or **Resume**. You can also select **Map & missions** while paused. On the rooftop, red dots show zombies and the gold marker points to a landed supply crate. Flight modes mark the current rescue target or next ring.
 
+On touch screens, hold Fire and slide to aim. Pause includes Restart and saves your volume setting. Resume tries to recapture the mouse. If needed, click once to capture before firing.
+
+Finishing a mission shows your time, your best successful time on this device, Retry, the next mission and Map. The rooftop also offers endless play at dawn. Perks arrive every third wave, with healing per kill, damage reduction and longer combos available in endless mode. In flight, a missed ring costs five seconds. Score at least one ring to record a best time. After the helicopter rescue choose Continue to cargo for a second pickup. In Ash Run, cool down before eight seconds at 900 °C or more.
+
 Press **/** or choose **Controls** to pause and see what each key does here. Try holding a key to highlight it. Press **Esc** to return, or select **Pause menu** to change destinations. The Touch tab shows the phone controls.
 
 For more driving practice, [open the street guide](http://127.0.0.1:4173/?mode=street&skip&controls). Tap A or D while moving to steer. Release W and hold Space to brake. Press F to get out.
@@ -34,7 +38,7 @@ For more driving practice, [open the street guide](http://127.0.0.1:4173/?mode=s
 | Fire | Left click or hold |
 | Jump and dash | Space and either Shift key |
 | Torch on the roof, stairs and streets | L |
-| Reload and cycle equipment | R and Q |
+| Reload and cycle equipment | R and Q or wheel. 1, 2 and 3 select directly. |
 | Mark an air strike | F |
 | Mission map | Tab |
 | Pause, mute, save PNG | Escape, M, P |
@@ -106,9 +110,9 @@ F1 shows the traffic corridor. F2 faces the rescue car. F3 frames the tea shop. 
 
 The street uses 11 material sets, local HDR lighting and 44 Draco prop models. Open Pause → Credits to see the sources. Six local vehicle models, five animated pedestrian models and four more district props come from Mint and tevy. High and Medium switch to smaller meshes with camera distance. The approximate transition distances are 17 and 11 metres for people, 32 and 21 metres for traffic and 15 and 10 metres for scooters. A small overlap keeps models stable near each threshold. Zombies switch on the same animated rig. Low requests only the smaller files. The player keeps the personalised outfit, name and number. Pedestrians farther than 40 metres use silhouettes.
 
-The game loads local Basis Universal KTX2 files with separate albedo, normal and packed occlusion, roughness and metalness maps. High uses night_city_1k.hdr, Medium uses city_512.exr and Low uses night_512.exr. All are local. The game menu loads the 3D engine only when you press Start. Direct links to play, safe mode and benchmark views start immediately.
+The game loads local Basis Universal KTX2 files with separate albedo, normal and packed occlusion, roughness and metalness maps. High uses night_city_1k.hdr, Medium uses city_512.exr and Low uses night_512.exr. The local relay compresses JS, CSS, WASM and HDR. Versioned bundles cache for a year. Other files revalidate on each visit. Street models and road maps wait until their scenes need them. On dense displays the adaptive buffer can reach twice the CSS dimensions. The game menu loads the 3D engine only when you press Start. Direct links to play, safe mode and benchmark views start immediately.
 
-High renders a half-resolution street reflection and a local shadow. Medium and Low use the sky for reflections on the roadway. In Auto the opening frame rate selects the initial preset. Optional art loads in the background, six files at a time. A download that drops or goes silent is tried again until it arrives. "Loading detail" shows the progress on a slow connection, and "Reduced detail" names a file that is missing or broken. If a sky is missing the renderer tries a smaller local EXR. A missing prop leaves its spot empty. If a traffic model fails, the game shows its filename and keeps the original vehicle or walker available.
+High renders a half-resolution street reflection and a local shadow. Medium adds quarter-size street reflections after three seconds at 60 FPS and drops them if frame rate slips. Low uses the sky. In Auto the opening frame rate selects the initial preset. Optional art loads in the background, six files at a time. A download that drops or goes silent is tried again until it arrives. "Loading detail" shows the progress on a slow connection, and "Reduced detail" names a file that is missing or broken. If a sky is missing the renderer tries a smaller local EXR. A missing prop leaves its spot empty. If a traffic model fails, the game shows its filename and keeps the original vehicle or walker available.
 
 ## Recovery
 

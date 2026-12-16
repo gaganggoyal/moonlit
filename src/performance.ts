@@ -118,7 +118,10 @@ export function performanceManager(
       ? Math.min(density, 3200 / limit, Math.sqrt(5200000 / (innerWidth * innerHeight)))
       : Math.min(set.scale, set.max / limit)
   }
+  let steadyRoad = 0
   const select = (key: string) => {
+    session.reflect = false
+    steadyRoad = 0
     q = key === 'Low' || key === 'Medium' || key === 'High' ? key : small ? 'Low' : 'High'
     set = presets[q]
     scale = Math.min(ceiling(), devicePixelRatio > 1 ? (q === 'High' ? 2 : 1.35) : set.scale)
@@ -241,6 +244,12 @@ export function performanceManager(
       }
       if (elapsed >= 1) {
         const fps = samples / elapsed
+        if (q === 'Medium' && (zone === 'street' || zone === 'stairs') && fps >= 59.5) {
+          if (++steadyRoad >= 3) session.reflect = true
+        } else {
+          steadyRoad = 0
+          session.reflect = false
+        }
         label.textContent = q.toUpperCase() + '   ' + fps.toFixed(1) + ' FPS'
         label.hidden = !session.fps && !bench
         // Files that are still arriving also cost frames. Give them ten seconds.

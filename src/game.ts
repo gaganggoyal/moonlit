@@ -96,6 +96,12 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
   window.step('Rain, thunder and reverb', 5)
   const audio = new Sound(),
     air = aviation(scene, audio)
+  audio.setVolume(session.volume)
+  session.setVolume = (value) => {
+    audio.setVolume(value)
+    session.volume = value
+    store('volume', String(value))
+  }
   session.syncAudio = () => audio.silence(document.hidden || session.screen !== 'play')
   session.syncAudio()
   if (session.muted) audio.toggle()

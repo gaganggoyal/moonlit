@@ -4,6 +4,7 @@ export class Sound {
   out?: GainNode
   noise?: AudioBuffer
   echo?: ConvolverNode
+  volume = 1
   mute = false
   private rain?: BiquadFilterNode
   private wind?: GainNode
@@ -11,7 +12,7 @@ export class Sound {
   private quiet = false
   silence(quiet: boolean) {
     this.quiet = quiet
-    if (this.out) this.out.gain.value = quiet || this.mute ? 0 : 0.57
+    if (this.out) this.out.gain.value = quiet || this.mute ? 0 : 0.57 * this.volume
   }
   weather(ash: boolean, inside: boolean) {
     const key = ash ? 'wind' : inside ? 'inside' : 'rain'
@@ -77,6 +78,10 @@ export class Sound {
   }
   unlock() {
     this.ctx?.resume().catch(() => {})
+  }
+  setVolume(value: number) {
+    this.volume = value
+    this.silence(this.quiet)
   }
   toggle() {
     this.mute = !this.mute
