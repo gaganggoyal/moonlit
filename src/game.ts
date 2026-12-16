@@ -188,8 +188,8 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
       world?.airspace.leave()
       haze.value = 0
       delete document.body.dataset.zone
-      env.dawn.value = night.dawn > 0 ? 1 : 0
-      weather.strength.value = 1
+      env.dawn.value = night.endless ? 1 : Math.min(1, night.dawn / 6)
+      weather.strength.value = 1 - env.dawn.value * .89
       env.bolt.value = 0
     } else {
       if (!world) {
