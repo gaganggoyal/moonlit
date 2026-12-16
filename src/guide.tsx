@@ -7,6 +7,7 @@ type Page = { title: string; tip: string; keys: Key[] }
 const walk: Key[] = [['W', 'Walk forward'], ['S', 'Walk back'], ['A', 'Step left'], ['D', 'Step right']]
 const look: Key = ['Mouse', 'Click once, then look around']
 const swipe: Key = ['Swipe', 'Look around']
+const torch: Key = ['L', 'Toggle torch']
 const view: Key = ['C', 'Change camera']
 
 function guide(touch: boolean): Page {
@@ -28,7 +29,7 @@ function guide(touch: boolean): Page {
           : 'Hold W all the way down. The player turns at each landing for you.',
         keys: touch
           ? [['Stick ↑', 'Go downstairs'], ['Stick ↓', 'Go upstairs']]
-          : [['W', 'Go downstairs'], ['S', 'Go upstairs']],
+          : [['W', 'Go downstairs'], ['S', 'Go upstairs'], torch],
       }
     }
     const vehicles = ['', 'rescue car', 'auto-rickshaw', 'rescue boat']
@@ -54,7 +55,7 @@ function guide(touch: boolean): Page {
             ['A', 'Steer left'],
             ['D', 'Steer right'],
             ['Space', 'Brake'],
-            ['F', 'Get out'],
+            ['F', 'Get out'], torch,
             look,
           ],
       }
@@ -67,7 +68,7 @@ function guide(touch: boolean): Page {
         : 'Walk next to a parked car, auto or boat. Look for the prompt at the bottom of the screen.',
       keys: touch
         ? [['Stick', 'Walk in any direction'], ['Enter / Exit', 'Get in or out'], swipe]
-        : [...walk, ['F', 'Get in or out'], look, ['Shift', 'Run']],
+        : [...walk, ['F', 'Get in or out'], look, torch, ['Shift', 'Run']],
     }
   }
   if (zone === 'helicopter' || zone === 'ash') {
@@ -174,7 +175,7 @@ function guide(touch: boolean): Page {
   }
   const keys: Key[] = touch
     ? [['Stick', 'Walk in any direction'], swipe, ['Jump', 'Jump'], ['Dash', 'Move quickly']]
-    : [...walk, look, ['Space', 'Jump'], ['Shift', 'Dash']]
+    : [...walk, look, torch, ['Space', 'Jump'], ['Shift', 'Dash']]
   if (!session.watch) {
     keys.push(
       ...(touch

@@ -32,7 +32,8 @@ For more driving practice, [open the street guide](http://127.0.0.1:4173/?mode=s
 | Move and aim | WASD and mouse |
 | Start sound and capture pointer | Click the roof |
 | Fire | Left click or hold |
-| Jump and dash | Space and Shift |
+| Jump and dash | Space and either Shift key |
+| Torch on the roof, stairs and streets | L |
 | Reload and cycle equipment | R and Q |
 | Mark an air strike | F |
 | Mission map | Tab |
