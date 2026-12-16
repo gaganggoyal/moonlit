@@ -110,7 +110,7 @@ To host on a trusted private network, set HOST to the local network address of t
 
 The game is at [monsoon.quickcric.online](https://monsoon.quickcric.online). The files in `deploy` describe its web server. To put a new version online, run `sh deploy/publish.sh user@server`. It builds the current source, compresses it and replaces the files on the server. Nothing needs a restart.
 
-Fly with friends is off online, so the game shows "Relay offline · flying solo". To turn it on, copy `relay` next to `docker-compose.yml` on the server, start it with `docker compose --profile friends up -d`, and add `reverse_proxy /sky monsoon-sky:4173` to the site in the edge Caddy. The relay accepts 400 pilots in all and 24 from one address.
+Fly with friends works online too. Its relay runs in a second container, from a copy of `relay` next to `docker-compose.yml` on the server. The publish script does not update that copy. After changing `relay`, copy it again and run `docker compose restart monsoon-sky`. The relay accepts 400 pilots in all and 24 from one address.
 
 ## Playtesting
 

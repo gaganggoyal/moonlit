@@ -2,9 +2,11 @@
 # Monsoon Night — monsoon.quickcric.online (3D game, static files)
 # Served by its own container monsoon-web (/root/monsoon), files in
 # /var/www/monsoon. A release only replaces files, so it never touches this
-# file or this container.
+# file or this container. /sky is the WebSocket of "Fly with friends"; its
+# container gets the visitor's address from here, for the limit per address.
 # ---------------------------------------------------------------------------
 monsoon.quickcric.online {
+	reverse_proxy /sky monsoon-sky:4173
 	reverse_proxy monsoon-web:80
 	header -Server
 }
