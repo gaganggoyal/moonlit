@@ -481,6 +481,10 @@ The following street photos guided lighting and colour. No photos are included i
 | assets/textures/generated/splash_sheet_4x4_512.png | 16-frame splash ring sprite sheet | Made for Monsoon Night, tools/gen_textures.py | CC0 |
 | previews/generated-textures.jpg | Preview of the above | Made for Monsoon Night | CC0 |
 
+## Music and sound
+
+Original music, written for Monsoon Night in code and played by the game itself. The street theme uses Raag Megh, the raga of the rains. No recordings, samples or downloaded songs.
+
 ## Fallback skies
 
 | File | Source | Licence |
