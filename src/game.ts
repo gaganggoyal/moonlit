@@ -586,6 +586,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
           render: true,
         }
       : null
+  let idle = 0, lastScreen = '', lastSize = '', lastQuality = ''
   const game = {
     dispose: () => {
       input.resetScene()
@@ -595,6 +596,17 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
       abort.abort()
     },
     frame: (raw: number) => {
+      const screen = session.screen
+      if (screen !== 'play' && screen !== 'player') {
+        const size = innerWidth + 'x' + innerHeight
+        idle += raw
+        if (!first && !capture && screen === lastScreen && lastSize === size &&
+            lastQuality === session.active && idle < .5) return
+        idle = 0
+        lastSize = size
+        lastQuality = session.active
+      }
+      lastScreen = screen
       if (session.screen !== 'play') release()
       else input.tick(Math.min(raw, .08))
       const interval = director ? 1 : perf.begin()
@@ -608,7 +620,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
         studio.finish()
         saveFrame()
         debug.end(real)
-        if (!director) perf.end(real, ms)
+        if (!director && screen === 'play') perf.end(real, ms)
         if (first) ready()
         return
       }

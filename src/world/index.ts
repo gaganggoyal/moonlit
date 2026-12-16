@@ -165,6 +165,7 @@ export class World {
     if (session.screen !== 'play') {
       this.keys.clear()
       this.stick.set(0, 0)
+      this.airspace.tick(0)
       this.draw(0)
       return 0
     }
