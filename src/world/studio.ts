@@ -170,6 +170,7 @@ export class Studio {
       return this.note('Select ' + (this.take.zone || 'a destination and record first'))
     if (session.zone === 'roof' && !afterLoad) {
       const url = new URL(location.href)
+      url.searchParams.set('mode', 'roof')
       url.searchParams.set('take', play ? 'play' : 'record')
       url.searchParams.set('skip', '')
       if (play ? this.take.watch : session.watch) url.searchParams.set('watch', '')
@@ -204,7 +205,7 @@ export class Studio {
   }
   input(key: string) {
     if (this.inject) return false
-    if (this.open && el('angle').value === 'Free' && /^(Key[WASDQE]|ShiftLeft)$/.test(key)) {
+    if (this.open && el('angle').value === 'Free' && /^(Key[WASDQE]|ShiftLeft|ShiftRight)$/.test(key)) {
       this.look.add(key)
       return true
     }
@@ -276,7 +277,7 @@ export class Studio {
         new V(k('KeyD') - k('KeyA'), k('KeyE') - k('KeyQ'), k('KeyS') - k('KeyW')).applyQuaternion(
           this.free.quaternion,
         ),
-        Math.min(0.05, raw || 1 / 60) * (k('ShiftLeft') ? 68 : 6),
+        Math.min(0.05, raw || 1 / 60) * (k('ShiftLeft') || k('ShiftRight') ? 68 : 6),
       )
       cam.position.copy(this.free.position)
       cam.quaternion.copy(this.free.quaternion)
