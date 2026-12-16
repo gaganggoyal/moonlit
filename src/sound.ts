@@ -5,6 +5,22 @@ export class Sound {
   noise?: AudioBuffer
   echo?: ConvolverNode
   mute = false
+  private rain?: BiquadFilterNode
+  private wind?: GainNode
+  private ambience = ''
+  private quiet = false
+  silence(quiet: boolean) {
+    this.quiet = quiet
+    if (this.out) this.out.gain.value = quiet || this.mute ? 0 : 0.57
+  }
+  weather(ash: boolean, inside: boolean) {
+    const key = ash ? 'wind' : inside ? 'inside' : 'rain'
+    if (!this.ctx || !this.rain || !this.wind || key === this.ambience) return
+    this.ambience = key
+    const t = this.ctx.currentTime
+    this.rain.frequency.setTargetAtTime(ash ? 0 : inside ? 580 : 21000, t, .08)
+    this.wind.gain.setTargetAtTime(ash ? 1 : 0, t, .1)
+  }
   constructor(context?: AudioContext) {
     try {
       const c = (this.ctx = context ?? new AudioContext()),
@@ -24,6 +40,21 @@ export class Sound {
       const wet = c.createGain()
       wet.gain.value = 0.23
       this.echo.connect(wet).connect(out)
+      this.rain = c.createBiquadFilter()
+      this.rain.frequency.value = 21000
+      this.rain.connect(out)
+      this.wind = c.createGain()
+      this.wind.gain.value = 0
+      this.wind.connect(out)
+      for (const [hz, level] of [[420, .38], [68, 1.1]]) {
+        const src = c.createBufferSource(), filter = c.createBiquadFilter(), gain = c.createGain()
+        src.buffer = this.noise
+        src.loop = true
+        filter.frequency.value = hz
+        gain.gain.value = level
+        src.connect(filter).connect(gain).connect(this.wind)
+        src.start()
+      }
       for (
         const [freq, gain] of [
           [6100, 0.127],
@@ -39,7 +70,7 @@ export class Sound {
         f.type = 'bandpass'
         f.frequency.value = freq
         g.gain.value = gain
-        n.connect(f).connect(g).connect(out)
+        n.connect(f).connect(g).connect(this.rain)
         n.start(0, Math.random() * 3)
       }
     } catch {}
@@ -49,7 +80,7 @@ export class Sound {
   }
   toggle() {
     this.mute = !this.mute
-    if (this.out) this.out.gain.value = this.mute ? 0 : 0.57
+    this.silence(this.quiet)
   }
   play(
     a: number,

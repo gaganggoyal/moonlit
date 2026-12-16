@@ -87,6 +87,8 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
   window.step('Rain, thunder and reverb', 5)
   const audio = new Sound(),
     air = aviation(scene, audio)
+  session.syncAudio = () => audio.silence(document.hidden || session.screen !== 'play')
+  session.syncAudio()
   if (session.muted) audio.toggle()
   session.mute = () => {
     audio.toggle()
@@ -180,6 +182,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
     input.resetScene()
     session.zone = mode
     if (mode === 'roof') {
+      audio.weather(false, false)
       world?.airspace.leave()
       haze.value = 0
       delete document.body.dataset.zone
@@ -401,6 +404,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
   document.addEventListener(
     'visibilitychange',
     () => {
+      session.syncAudio()
       if (document.hidden && session.screen === 'play' && !session.needsSetup) {
         release()
         session.show('pause')

@@ -218,6 +218,9 @@ export class World {
         'C   Orbit / free camera     ·     WASD   Move     ·     Space / Q   Climb / descend     ·     Esc   Destinations',
       )
     }
+    const view = this.mode === 'helicopter' ? this.heli.view :
+      ['jet', 'plane'].includes(this.mode) ? this.flight!.view : 0
+    this.audio.weather(this.mode === 'ash', view === 1 || view === 4)
     if (views.id) {
       views.apply(cam)
       this.street.avatar.root.visible = false
