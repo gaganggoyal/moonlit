@@ -518,10 +518,11 @@ function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], traffic: Tra
       const {x,z} = nearby.get(150+j) ?? {x:px,z:pz}
       const d=Math.hypot(x-cam.position.x,z-z0)
       if(d>40||!inView(x,1.3,z,1.48)||close>=limit)continue
-      if(people.show(j+150,kind,j===1||j===3||j===5,x,.297,z,yaw,0,t,d,true)){
+      const y = footHeight(x,z)
+      if(people.show(j+150,kind,j===1||j===3||j===5,x,y,z,yaw,0,t,d,true)){
         close++
-        feet.push([x,.298,z,0,0])
-      } else put(walkers[1],x,.297,z,yaw,colors[kind])
+        feet.push([x,y+.004,z,0,0])
+      } else put(walkers[1],x,y,z,yaw,colors[kind])
     }
     for (let i = 0; i < count(); i++) {
       const a = data[i][3], dir = i % 2 ? 1 : -1
@@ -532,8 +533,7 @@ function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], traffic: Tra
       if (x < -660 || x > 442 || Math.abs(z) > 752 || (x < -388 && Math.abs(z) < 484) ||
         d>99 || !inView(x,1,z,1.67)) continue
       const far = d>40 || close>=limit
-      const kerb=lane===24 && Math.abs(x-24)>5?clamp((12.25-Math.abs(z-Math.round(z/48)*48))/.53,0,1):0
-      const y=lane===24?.294*kerb:-depth(x,z)
+      const y = footHeight(x,z)
       const angle=dir>0?0:Math.PI
       const lean=wash.w*Math.max(0,1-Math.hypot(wash.x-x,wash.y-z)/12)*.53
       const cover=i%4>=2
@@ -575,6 +575,14 @@ function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], traffic: Tra
     }
   }
   return { update, animate, walk, nearby }
+}
+// The market slabs extend from 5.30 to 7.94 metres off the centre line.
+function footHeight(x: number, z: number) {
+  const block = Math.round(z / 48), u = Math.abs(x - 24)
+  const ground = -depth(x, z)
+  if (Math.abs(block) > 10 || u < 5.03 || u > 8) return ground
+  const kerb = clamp((12.25 - Math.abs(z-block*48))/.53, 0, 1) * clamp((u-5.03)/.27, 0, 1)
+  return ground + (.294-ground)*kerb
 }
 function depth(x: number, z: number) {
   return 0.15 + 0.77 * clamp((Math.abs(x) - 44) / 153, 0, 1) + 0.083 * Math.sin(z * 0.063)
@@ -977,7 +985,7 @@ export class Street {
       advance(p, v, bodies[0], this.solids())
       p.x = clamp(p.x, -715, 447)
       p.z = clamp(p.z, -760, 760)
-      p.y = -depthHere
+      p.y = footHeight(p.x,p.z)
     }
     this.along = dt > 0 ? (p.z - z0) / dt : 0
     this.avatar.root.position.copy(p)
