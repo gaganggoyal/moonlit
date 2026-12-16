@@ -241,6 +241,50 @@ function vehicle(kind: number, detail = true) {
 function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], traffic: Traffic, sources: Source[], feet: [number, number, number, number, number][]) {
   const r = random(123),
     data = Array.from({ length: 150 }, () => [r(), r(), r(), r()])
+    const waiters=[[16.58,-52.05,1,1.73],[18.68,-52.62,2,-1.31],[30.12,3.05,3,-1.03],
+      [29.86,-44.7,0,1.06],[18.35,-41.1,4,2.82],[30.16,-9.14,1,-2.73],
+      [18.1,-8.93,3,1.32],[30.1,-54.29,4,-.81]]
+  const count = () => traffic.count === 60 ? 150 : traffic.count === 45 ? 100 : 55
+  const nearby = new Map<number, Solid>()
+  function path(i: number, lane: number, z0: number, t: number) {
+    const [u, v] = data[i], dir = i % 2 ? 1 : -1
+    const progress = Math.floor(i/10) * (206/15) + u*5 + (i%10)*7.19
+    const z = z0 + ((progress + dir*t*1.32 - z0 + 30000) % 206) - 103
+    const stairs = lane === 24 && dir < 0 ? clamp((10 - Math.abs(z)) / 3, 0, 1) * 1.79 : 0
+    const pass = lane === 24 && dir > 0 ? clamp((5-Math.abs(z+5))/2,0,1) : 0
+    const x = lane + dir * (5.27 + v * .18 - stairs + pass*.73)
+    return { x, z }
+  }
+  // Contact positions are determined before movement. The camera, model LOD
+  // and asynchronous character loads cannot affect who stands in the way.
+  function walk(t: number, p: T.Vector3, ride: number, yaw: number, solids: Solid[]) {
+    nearby.clear()
+    const lane = Math.round((p.x - 24)/48)*48 + 24
+    if (Math.abs(p.x-lane) > 19) return
+    const body = { w:.27, l:.27, high:1.8 }
+    const obstacles = solids.filter(o => Math.abs(o.x-p.x)<o.w+14 && Math.abs(o.z-p.z)<o.l+14)
+    obstacles.push({ ...bodies[ride], x:p.x, z:p.z, yaw:ride ? yaw : 0 })
+    function place(i: number, x: number, z: number) {
+      if (Math.abs(x-p.x)>12 || Math.abs(z-p.z)>12 || !Traffic.shown(x,z)) return
+      const pos = new V(x,0,z)
+      if (ride) {
+        const c = Math.cos(yaw), s = Math.sin(yaw)
+        const lateral = (x-p.x)*c - (z-p.z)*s
+        const ahead = (x-p.x)*s + (z-p.z)*c
+        const yieldBy = clamp((10-Math.abs(ahead))/6,0,1) *
+          Math.max(0,bodies[ride].w+.77-Math.abs(lateral)) * (lateral<0 ? -1 : 1)
+        pos.x += c*yieldBy
+        pos.z -= s*yieldBy
+      }
+      if (!settle(pos, undefined, body, obstacles)) pos.set(x,0,z)
+      nearby.set(i, { ...body, x:pos.x, z:pos.z })
+    }
+    for (let i=2; i<count(); i+=5) {
+      const {x,z} = path(i,lane,p.z,t)
+      place(i,x,z)
+    }
+    for (let i=0; i<waiters.length; i++) place(150+i,waiters[i][0],waiters[i][1])
+  }
   const colors = [0xe78047, 0x0aa19e, 0xc53b46, 0xe7b929, 0x455481],
     dark = basic(0x151f30),
     skin = basic(0x995a42)
@@ -470,32 +514,25 @@ function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], traffic: Tra
     for (const m of batches) m.count = 0
     // Keep people out of the traffic lane. Paths ramp up at the kerb edges.
     const limit=[40,26,15][q]
-    const waiters=[[16.58,-52.05,1,1.73],[18.68,-52.62,2,-1.31],[30.12,3.05,3,-1.03],
-      [29.86,-44.7,0,1.06],[18.35,-41.1,4,2.82],[30.16,-9.14,1,-2.73],
-      [18.1,-8.93,3,1.32],[30.1,-54.29,4,-.81]]
-    for(const [j,[x,z,kind,yaw]] of waiters.entries()){
+    for(const [j,[px,pz,kind,yaw]] of waiters.entries()){
+      const {x,z} = nearby.get(150+j) ?? {x:px,z:pz}
       const d=Math.hypot(x-cam.position.x,z-z0)
       if(d>40||!inView(x,1.3,z,1.48)||close>=limit)continue
       if(people.show(j+150,kind,j===1||j===3||j===5,x,.297,z,yaw,0,t,d,true)){
         close++
         feet.push([x,.298,z,0,0])
-      }
+      } else put(walkers[1],x,.297,z,yaw,colors[kind])
     }
-    for (let i = 0; i < [150, 100, 55][q]; i++) {
-      const [u, v, w, a] = data[i], dir = i % 2 ? 1 : -1
-      const rank=Math.floor(i/10)
-      const progress = rank * (206/15) + u*5 + (i%10)*7.19
-      const z = z0 + ((progress + dir*t*1.32 - z0 + 30000) % 206) - 103
+    for (let i = 0; i < count(); i++) {
+      const a = data[i][3], dir = i % 2 ? 1 : -1
       const lane = x0 + ((i % 5) - 2) * 48
+      const {x,z} = nearby.get(i) ?? path(i,lane,z0,t)
       if (session.zone === 'helicopter' && lane === 24 && Math.abs(z - 53) < 10) continue
-      const stairs = lane === 24 && dir < 0 ? clamp((10 - Math.abs(z)) / 3, 0, 1) * 1.79 : 0
-      const pass=lane===24&&dir>0?clamp((5-Math.abs(z+5))/2,0,1):0
-      const x = lane + dir * (5.27 + v * 0.18 - stairs + pass*.73)
       const d=Math.hypot(cam.position.x-x,z0-z)
       if (x < -660 || x > 442 || Math.abs(z) > 752 || (x < -388 && Math.abs(z) < 484) ||
         d>99 || !inView(x,1,z,1.67)) continue
       const far = d>40 || close>=limit
-      const kerb=lane===24 && stairs<.14?clamp((12.25-Math.abs(z-Math.round(z/48)*48))/.53,0,1):0
+      const kerb=lane===24 && Math.abs(x-24)>5?clamp((12.25-Math.abs(z-Math.round(z/48)*48))/.53,0,1):0
       const y=lane===24?.294*kerb:-depth(x,z)
       const angle=dir>0?0:Math.PI
       const lean=wash.w*Math.max(0,1-Math.hypot(wash.x-x,wash.y-z)/12)*.53
@@ -537,7 +574,7 @@ function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], traffic: Tra
       if (m.instanceColor) m.instanceColor.needsUpdate = true
     }
   }
-  return { update, animate }
+  return { update, animate, walk, nearby }
 }
 function depth(x: number, z: number) {
   return 0.15 + 0.77 * clamp((Math.abs(x) - 44) / 153, 0, 1) + 0.083 * Math.sin(z * 0.063)
@@ -666,6 +703,7 @@ export class Street {
     })
     this.ride = 0
     this.speed = this.heading = this.along = 0
+    this.crowd.nearby.clear()
     this.impactAt = this.jolt = this.stride = this.walk = 0
     this.scraping = false
     this.room.side = this.room.back = 1
@@ -770,6 +808,10 @@ export class Street {
         [w, high, l] = fleet[car.kind].size
       if (Math.abs(car.x - x) < 20 && Math.abs(car.z - z) < 20 && Traffic.shown(car.x, car.z))
         list.push({ x: car.x, z: car.z, w: w / 2, l: l / 2, high, speed: car.dir * this.traffic.pace[i] })
+    }
+    if (!this.tiers) {
+      this.crowd.walk(this.world.t, this.p, this.ride, this.heading, list)
+      for (const person of this.crowd.nearby.values()) list.push(person)
     }
     return list
   }

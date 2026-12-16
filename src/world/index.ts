@@ -76,6 +76,7 @@ export class World {
     if (this.district) {
       this.district.delivery.reset()
       this.district.traffic.reset()
+      this.district.crowd.nearby.clear()
       this.district.avatar.root.visible = this.district.spray.visible = false
     }
     if (!flying(mode)) this.airspace.leave()
