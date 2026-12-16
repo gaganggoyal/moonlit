@@ -157,6 +157,10 @@ export class Helicopter {
     mesh(this.pad, new T.RingGeometry(4.41, 4.64, 64), safety, 0, 0.193, 0).rotation.x = -Math.PI / 2
     for (const x of [-1.3, 1.3]) box(this.pad, safety, x, 0.209, 0, 0.56, 0.019, 4.6)
     box(this.pad, safety, 0, 0.203, 0, 3, 0.019, 0.55)
+    for (const end of [-10, 10]) {
+      box(this.pad, safety, 0, .66, end, 10, .21, .16)
+      for (const x of [-4, 4]) box(this.pad, dark, x, .28, end, .19, .82, .22)
+    }
     bake(this.pad)
     box(this.raft, dark, 0, 0.159, 0, 3, 0.51, 3.6, 0.23)
     for (const x of [-1.37, 1.37]) box(this.raft, safety, x, 0.328, 0, 0.21, 0.39, 3.44)
@@ -186,6 +190,7 @@ export class Helicopter {
       this.parcel.removeFromParent()
       this.carrying = false
     }
+    this.pad.visible = show && this.world.mode === 'helicopter'
     for (const g of [this.model.root, this.rescue, this.rope, this.cone, this.light]) g.visible = show
   }
   enter() {
@@ -194,7 +199,7 @@ export class Helicopter {
     this.parcel.removeFromParent()
     this.crate = false
     this.visible(true)
-    this.world.yaw = 0.4
+    this.world.yaw = 0.08
     this.world.pitch = -0.29
     this.p.set(24, 2.02, 53)
     this.v.set(0, 0, 0)

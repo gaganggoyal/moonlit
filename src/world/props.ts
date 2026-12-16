@@ -288,7 +288,7 @@ export function details(scene: T.Scene, shops: Stall[]) {
     const near = lights
       .filter((l) => {
         l.d = (l.x - p.x) ** 2 + (l.z - p.z) ** 2 + (l.y - p.y) ** 2
-        return l.d < 110 ** 2
+        return l.d < 110 ** 2 && l.d > 3.5 ** 2
       })
       .sort((a, b) => a.d - b.d)
     cars.sort((a, b) => a.d - b.d)

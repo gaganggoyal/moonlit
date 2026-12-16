@@ -487,6 +487,7 @@ function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], traffic: Tra
       const progress = rank * (206/15) + u*5 + (i%10)*7.19
       const z = z0 + ((progress + dir*t*1.32 - z0 + 30000) % 206) - 103
       const lane = x0 + ((i % 5) - 2) * 48
+      if (session.zone === 'helicopter' && lane === 24 && Math.abs(z - 53) < 10) continue
       const stairs = lane === 24 && dir < 0 ? clamp((10 - Math.abs(z)) / 3, 0, 1) * 1.79 : 0
       const pass=lane===24&&dir>0?clamp((5-Math.abs(z+5))/2,0,1):0
       const x = lane + dir * (5.27 + v * 0.18 - stairs + pass*.73)
@@ -509,6 +510,8 @@ function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], traffic: Tra
     }
     for (let i = 0; i < traffic.count; i++) {
       const { x, z, dir, kind: type } = traffic.at(i, t, cam.position.x, z0)
+      // Close this approach all the way to the next district during rescue.
+      if (session.zone === 'helicopter' && Math.abs(x - 24) < 6) continue
       if (!Traffic.shown(x, z)) continue
       const d = (x - cam.position.x) ** 2 + (z - cam.position.z) ** 2
       if(d>[113,99,85][q]**2)continue
