@@ -155,7 +155,10 @@ function notice() {
 function missing(path: string, error: unknown) {
   const name = path.replace(/^\w+\//, '')
   console.warn('Local asset unavailable. Continuing with fallback.', name, error)
-  const text = problem = 'Reduced detail · ' + name + ' unavailable'
+  temporary('Reduced detail · ' + name + ' unavailable')
+}
+export function temporary(text: string) {
+  problem = text
   notice()
   setTimeout(() => {
     if (problem !== text) return

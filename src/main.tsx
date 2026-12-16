@@ -6,7 +6,6 @@ import { createRoot } from 'react-dom/client'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as T from 'three'
 import { start } from './game'
-import { physics, type RAPIER } from './motion'
 import './style.css'
 import './world/style.css'
 import './presentation.css'
@@ -21,7 +20,7 @@ declare global {
     fail: (s: string) => void
   }
 }
-function Stage({ engine }: { engine?: RAPIER }) {
+function Stage() {
   const { gl, scene, camera } = useThree(),
     game = useRef<ReturnType<typeof start>>()
   useLayoutEffect(() => {
@@ -38,13 +37,13 @@ function Stage({ engine }: { engine?: RAPIER }) {
       )
       window.fail('WebGL shader compilation')
     }
-    game.current = start(gl, scene, camera as T.PerspectiveCamera, engine)
+    game.current = start(gl, scene, camera as T.PerspectiveCamera)
     return () => game.current?.dispose()
   }, [])
   useFrame((_, dt) => game.current?.frame(dt), 1)
   return null
 }
-function Game({ engine }: { engine?: RAPIER }) {
+function Game() {
   return (
     <>
       <Canvas
@@ -52,7 +51,7 @@ function Game({ engine }: { engine?: RAPIER }) {
         dpr={1}
         camera={{ near: 0.045, far: 700, fov: 60 }}
       >
-        <Stage engine={engine} />
+        <Stage />
       </Canvas>
       <div id="ui">
         <div id="intro">
@@ -75,12 +74,6 @@ function Game({ engine }: { engine?: RAPIER }) {
     </>
   )
 }
-window.step('Movement physics', 2)
-const note = document.createElement('div')
-note.id = 'notice'
-document.body.append(note)
-physics().then((engine) => {
-  // The player may have picked the 2D backup while this was loading.
-  if (!window.step('WebGL 2', 3)) return
-  createRoot(document.getElementById('root')!).render(<Game engine={engine} />)
-})
+if (window.step('WebGL 2', 3)) {
+  createRoot(document.getElementById('root')!).render(<Game />)
+}

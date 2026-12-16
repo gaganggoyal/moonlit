@@ -111,7 +111,7 @@ High renders a half-resolution street reflection and a local shadow. Medium and 
 
 ## Recovery
 
-If physics fails or takes over 3.8 seconds, the game switches to JavaScript collisions. A startup step taking 12 seconds brings up its name, a safe retry and a self-contained 2D backup. Loading carries on behind them, and the game still starts when it is ready. [Safe mode](http://127.0.0.1:4173/?safe=1) uses reduced graphics and JavaScript physics. The backup is a short tap game. The full rooftop requires WebGL 2.
+The rooftop starts with JavaScript collisions while Rapier loads in the background. If it fails, play continues and the shared loading line shows a notice for six seconds. Other destinations skip Rapier. A startup step taking 12 seconds brings up its name, a safe retry and a self-contained 2D backup. Loading carries on behind them, and the game still starts when it is ready. [Safe mode](http://127.0.0.1:4173/?safe=1) uses reduced graphics and JavaScript physics. The backup is a short tap game. The full rooftop requires WebGL 2.
 
 ## Project and checks
 

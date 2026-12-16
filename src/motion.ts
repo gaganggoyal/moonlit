@@ -14,23 +14,6 @@ export const obstacles = [
 export const params = new URLSearchParams(location.search)
 export const safe = params.has('safe')
 export type RAPIER = typeof import('@dimforge/rapier3d-compat')
-export async function physics() {
-  if (safe) return
-  try {
-    const work = import('@dimforge/rapier3d-compat').then(async (r) => {
-      await r.init()
-      return r
-    })
-    let timer: number
-    return await Promise.race([
-      work,
-      new Promise<never>((_, no) => (timer = window.setTimeout(() => no(Error('Rapier')), 3800))),
-    ]).finally(() => clearTimeout(timer))
-  } catch {
-    document.getElementById('notice')!.textContent =
-      'Rapier unavailable · using local collision fallback'
-  }
-}
 export class Motion {
   pos = new V(0, 0, 6)
   vel = new V()
@@ -44,7 +27,8 @@ export class Motion {
   stick = input.stick
   debugRender?: () => { vertices: Float32Array; colors: Float32Array }
   simulate?: (delta: T.Vector3) => void
-  constructor(r?: RAPIER) {
+  loading = false
+  constructor() {
     const g = group(new T.Group()),
       m = surface(0)
     for (const [x, z, w, d, h] of obstacles) box(g, m, x, h / 2, z, w, h, d)
@@ -52,7 +36,22 @@ export class Motion {
     this.wall = g.children[0] as T.Mesh
     this.wall.geometry.boundsTree = new MeshBVH(this.wall.geometry)
     this.wall.raycast = acceleratedRaycast
-    if (!r) return
+  }
+  async physics() {
+    if (this.loading || safe) return
+    this.loading = true
+    try {
+      const r = await import('@dimforge/rapier3d-compat')
+      await r.init()
+      this.enable(r)
+    } catch {
+      if (!document.body.dataset.zone) {
+        const { temporary } = await import('./files')
+        temporary('Using JavaScript collisions')
+      }
+    }
+  }
+  private enable(r: RAPIER) {
     const world = new r.World({ x: 0, y: 0, z: 0 })
     this.debugRender = () => world.debugRender()
     for (const [x, z, w, d, h] of obstacles)

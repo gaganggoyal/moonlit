@@ -19,12 +19,12 @@ import { storm, weather } from './weather'
 import { decorate, post, env, glow } from './city'
 import * as T from 'three'
 import { guard, V, box, surface, cyl, basic, painted, bake, group } from './art'
-import { Motion, obstacles, params, type RAPIER } from './motion'
+import { Motion, obstacles, params } from './motion'
 
-export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCamera, r?: RAPIER) {
+export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCamera) {
   const textureMiB = meter(gl.getContext() as WebGL2RenderingContext)
   const releaseSurfaces = initSurfaces(gl)
-  const move = new Motion(r)
+  const move = new Motion()
   const debug = diagnostics(scene, move, gl, textureMiB)
   let profile = session.profile,
     hero = guard(scene, profile)
@@ -183,6 +183,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
     session.zone = mode
     if (mode === 'roof') {
       audio.weather(false, false)
+      void move.physics()
       world?.airspace.leave()
       haze.value = 0
       delete document.body.dataset.zone
@@ -615,6 +616,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
         saveFrame()
         return
       }
+      if (!move.loading && !session.needsSetup) void move.physics()
       air.slow = Math.max(0, air.slow - raw)
       night.slow = Math.max(0, night.slow - raw)
       night.stop = Math.max(0, night.stop - raw)
