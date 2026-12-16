@@ -173,6 +173,7 @@ const fields = [
   ],
 ] as const
 export function Editor() {
+  const [number, setNumber] = useState(String(session.profile.number))
   const [original] = useState(session.profile)
   const cancel = () => {
     session.profile = original
@@ -243,13 +244,14 @@ export function Editor() {
             Number
             <input
               id="number"
-              type="number"
-              value={draft.number}
-              min="0"
-              max="99"
-              onChange={(e) =>
-                change({ number: Math.max(0, Math.min(99, Math.trunc(Number(e.target.value)))) })
-              }
+              inputMode="numeric"
+              value={number}
+              onBlur={() => setNumber(String(draft.number))}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 2)
+                setNumber(digits)
+                change({ number: Number(digits) })
+              }}
             />
           </label>
           <label>
