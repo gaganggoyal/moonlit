@@ -691,6 +691,7 @@ export class Street {
         for (const turn of [-0.5, 0.5, 1, 0, -0.75, 0.75, -0.25, 0.25]) {
           const q = this.p.clone().addScaledVector(forward(this.heading + turn * Math.PI), far)
           if (settle(q, undefined, bodies[0], solids)?.length !== 0) continue
+          this.world.yaw += this.heading
           this.p.copy(q)
           this.ride = 0
           this.speed = 0
