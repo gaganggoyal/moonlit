@@ -1,3 +1,4 @@
+import { temporary } from './files'
 import { input } from './input'
 import * as T from 'three'
 import { MeshBVH, acceleratedRaycast } from 'three-mesh-bvh'
@@ -46,7 +47,6 @@ export class Motion {
       this.enable(r)
     } catch {
       if (!document.body.dataset.zone) {
-        const { temporary } = await import('./files')
         temporary('Using JavaScript collisions')
       }
     }

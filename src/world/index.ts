@@ -42,7 +42,9 @@ export class World {
   mode = 'city'
   yaw = 0
   pitch = -0.31
-  shadowTick = 0
+  lastScenery = -1
+  lastShadow = -1
+  sceneryQuality = ''
   auto = true
   draw: ReturnType<typeof post>
   fog = new T.FogExp2(0x283557, 0.00218)
@@ -82,6 +84,8 @@ export class World {
     if (!flying(mode)) this.airspace.leave()
     haze.value = 0
     this.t = 0
+    this.lastScenery = this.lastShadow = -1
+    weather.ground.value = 0
     this.stick.set(0, 0)
     this.keys.clear()
     this.hud.classList.remove('inside')
@@ -287,7 +291,8 @@ export class World {
       const moved = center.x !== x || center.y !== y || center.z !== z
       center.set(x, y, z)
       this.light.position.set(x - 6, y + 36, z - 19)
-      this.light.shadow.needsUpdate = moved || !this.light.castShadow || ++this.shadowTick % 4 === 0
+      this.light.shadow.needsUpdate = moved || !this.light.castShadow || t - this.lastShadow >= 1 / 30
+      if (this.light.shadow.needsUpdate) this.lastShadow = t
     } else {
       this.light.target.position.set(0, 0, 0)
       this.light.position.set(-30, 70, -48)
@@ -301,9 +306,19 @@ export class World {
     if (city) this.ring ??= makeRing(this.scene)
     if (this.ring) this.ring.map.visible = city
     if (onFoot || close || this.mode === 'helicopter') {
-      this.street.updateSigns()
-      this.street.updateLife(t)
-    } else if (this.district) this.district.district.visible = false
+      // Only the visual batches are reused. Traffic, contacts, camera and
+      // driving still step every frame, including in Studio.
+      if (t - this.lastScenery >= 1 / 96 || this.sceneryQuality !== session.active ||
+          this.studio.open || views.still || !onFoot) {
+        this.street.updateSigns()
+        this.street.updateLife(t)
+        this.lastScenery = t
+        this.sceneryQuality = session.active
+      }
+    } else if (this.district) {
+      this.district.district.visible = false
+      weather.ground.value = 0
+    }
     this.sky.position.copy(p)
     if (city) this.ring!.stream(cam, t)
     this.particles.rain.instanceCount = presets[session.active as Quality].drops
@@ -315,7 +330,8 @@ export class World {
       this.sea.update(
         cam,
         p.y > 150 ? 3 : Math.max(2, interval),
-        this.mode === 'street' || this.mode === 'stairs',
+        onFoot,
+        t,
       )
     this.draw(dt, onFoot ? this.street.district : undefined)
     return physics

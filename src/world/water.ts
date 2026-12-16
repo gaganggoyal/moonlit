@@ -216,7 +216,7 @@ export function flood(scene: T.Scene, gl: T.WebGLRenderer) {
   road.receiveShadow = true
   road.rotation.x = plane.rotation.x
   road.visible = false
-  let tick = 0
+  let tick = 0, reflectedAt = -1
   mirror.layers.set(1)
   const dir = new V()
   return {
@@ -231,26 +231,35 @@ export function flood(scene: T.Scene, gl: T.WebGLRenderer) {
       plane.visible = true
       plane.material = openWater
     },
-    update(c: T.PerspectiveCamera, interval: number, street = false) {
+    update(c: T.PerspectiveCamera, interval: number, street = false, t = 0) {
       road.visible = street
       plane.visible = !street
       const medium = street && session.active === 'Medium' && session.reflect
       planar.value = +((session.active === 'High' || medium) && !safe)
-      if (medium) interval = 6
       plane.material = planar.value ? material : openWater
-      if (!planar.value) return
+      if (!planar.value) {
+        reflectedAt = -1
+        return
+      }
       const w = interval === 1 ? 768 : interval === 2 ? 512 : 320
       if (street) {
         const divisor = medium ? 4 : 2
         const width = Math.ceil(gl.domElement.width / divisor),
           height = Math.ceil(gl.domElement.height / divisor)
+        // Reproject the last image in world space between mirror passes.
+        // A resize, restart or new preset must paint a fresh target first.
         if (rt.width !== width || rt.height !== height) rt.setSize(width, height)
+        else if (t > reflectedAt && t - reflectedAt < 1 / (medium ? 20 : 40)) return
+        reflectedAt = t
       } else if (import.meta.env.DEV && new URLSearchParams(location.search).has('film')) {
         interval = 1
         if (rt.width !== gl.domElement.width || rt.height !== gl.domElement.height)
           rt.setSize(gl.domElement.width, gl.domElement.height)
       } else if (rt.width !== w) rt.setSize(w, (w * 9) / 16)
-      if (++tick % interval !== 1 && interval > 1) return
+      if (!street) {
+        reflectedAt = -1
+        if (++tick % interval !== 1 && interval > 1) return
+      }
       mirror.position.copy(c.position)
       mirror.position.y = 2 * plane.position.y - c.position.y
       c.getWorldDirection(dir)

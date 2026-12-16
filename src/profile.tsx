@@ -1,3 +1,4 @@
+import { temporary } from './files'
 import { Guide } from './guide'
 import { Pause } from './controls'
 import { input } from './input'
@@ -14,7 +15,7 @@ export function store(key: string, data: string) {
   try {
     localStorage.setItem('mn.' + key, data)
   } catch {
-    void import('./files').then(({temporary}) => temporary('Storage unavailable · session only'))
+    temporary('Storage unavailable · session only')
   }
 }
 export const kits = [
