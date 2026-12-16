@@ -67,7 +67,7 @@ function guide(touch: boolean): Page {
         : 'Walk next to a parked car, auto or boat. Look for the prompt at the bottom of the screen.',
       keys: touch
         ? [['Stick', 'Walk in any direction'], ['Enter / Exit', 'Get in or out'], swipe]
-        : [...walk, ['F', 'Get in or out'], look, ['Left Shift', 'Run']],
+        : [...walk, ['F', 'Get in or out'], look, ['Shift', 'Run']],
     }
   }
   if (zone === 'helicopter' || zone === 'ash') {
@@ -85,7 +85,7 @@ function guide(touch: boolean): Page {
       ]
       : [
         ['Space', 'Climb'],
-        ['Left Shift', 'Descend'],
+        ['Shift', 'Descend'],
         ['W', 'Fly forward'],
         ['S', 'Fly back'],
         ['A', 'Turn left'],
@@ -134,7 +134,7 @@ function guide(touch: boolean): Page {
           ...(cabin
             ? walk.slice(0, 2)
             : [['S', 'Nose up'], ['W', 'Nose down'], ['A', 'Bank left'], ['D', 'Bank right']] as Key[]),
-          ['Left Shift', 'Add power'],
+          ['Shift', 'Add power'],
           ['Space', 'Reduce power'],
           view,
           ['G', 'Toggle landing gear'],
@@ -168,7 +168,7 @@ function guide(touch: boolean): Page {
           ['D', 'Slide right'],
           ['Space', 'Climb'],
           ['Q', 'Descend'],
-          ['Left Shift', 'Speed up'],
+          ['Shift', 'Speed up'],
         ],
     }
   }

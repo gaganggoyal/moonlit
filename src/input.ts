@@ -22,7 +22,8 @@ export class InputState {
   restart = () => {}
   canAssist = () => false
   get moving() { return this.pace !== 0 }
-  get sprint() { return this.pace === 2 || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') }
+  get sprint() { return this.pace === 2 || this.shift }
+  get shift() { return this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') }
   get jump() { return this.keys.has('Space') }
   get braking() { return this.jump || (this.brakeTime > 0 && !this.manualForward) }
   get lift() { return this.jump || this.liftTime > 0 }

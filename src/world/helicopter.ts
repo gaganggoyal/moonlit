@@ -233,7 +233,7 @@ export class Helicopter {
       p = this.p,
       v = this.v,
       k = (s: string) => +w.keys.has(s)
-    const rise = +input.lift - k('ShiftLeft'),
+    const rise = +input.lift - +input.shift,
       forwardInput = returning ? 1 : clamp(input.throttle, -1, 1),
       bank = returning ? 0 : k('KeyE') - k('KeyQ'),
       yaw = returning ? 0 : -input.turn

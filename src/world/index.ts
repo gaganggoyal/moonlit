@@ -209,7 +209,7 @@ export class World {
           cam.quaternion,
         )
         dir.y += +input.lift - k('KeyQ')
-        p.addScaledVector(dir, dt * (input.running || k('ShiftLeft') ? 178 : 52))
+        p.addScaledVector(dir, dt * (input.sprint ? 178 : 52))
         p.y = clamp(p.y, 1, 900)
       }
       this.info(

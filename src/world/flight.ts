@@ -378,7 +378,7 @@ export class Flight {
       roll = -input.turn
     if (this.view !== 4 && (w.stick.lengthSq() > 0.01 || Math.abs(input.steering) > .1)) this.assist = false
     if (this.view === 4) this.walk = clamp(this.walk + pitch * dt * 2.56, -6, 0.24)
-    this.throttle = clamp(this.throttle + (k('ShiftLeft') - k('Space') || (input.moving ? input.throttle : input.braking ? -1 : 0)) * dt * 0.42, 0, 1)
+    this.throttle = clamp(this.throttle + (+input.shift - k('Space') || (input.moving ? input.throttle : input.braking ? -1 : 0)) * dt * 0.42, 0, 1)
     this.speed = mix(this.speed, this.throttle * (small ? 81 : 137), 1 - Math.exp(-dt * 0.32))
     const stall = this.speed < (small ? 25 : 37)
     const f = smooth((-p.z - 440) / 961)

@@ -911,7 +911,7 @@ export class Street {
       const v = new V(-turn, 0, -gas)
         .applyAxisAngle(new V(0, 1, 0), w.yaw)
         .clampLength(0, 1)
-        .multiplyScalar(dt * (input.running || k('ShiftLeft') ? 8 : 4.4) * (1 - 0.46 * depthHere))
+        .multiplyScalar(dt * (input.sprint ? 8 : 4.4) * (1 - 0.46 * depthHere))
       advance(p, v, bodies[0], this.solids())
       p.x = clamp(p.x, -715, 447)
       p.z = clamp(p.z, -760, 760)
