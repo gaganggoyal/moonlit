@@ -241,7 +241,7 @@ function vehicle(kind: number, detail = true) {
 function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], traffic: Traffic, sources: Source[], feet: [number, number, number, number, number][]) {
   const r = random(123),
     data = Array.from({ length: 150 }, () => [r(), r(), r(), r()])
-    const waiters=[[16.58,-52.05,1,1.73],[18.68,-52.62,2,-1.31],[30.12,3.05,3,-1.03],
+  const waiters=[[16.58,-52.05,1,1.73],[18.68,-52.62,2,-1.31],[30.12,3.05,3,-1.03],
       [29.86,-44.7,0,1.06],[18.35,-41.1,4,2.82],[30.16,-9.14,1,-2.73],
       [18.1,-8.93,3,1.32],[30.1,-54.29,4,-.81]]
   const count = () => traffic.count === 60 ? 150 : traffic.count === 45 ? 100 : 55
@@ -279,7 +279,7 @@ function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], traffic: Tra
       if (!settle(pos, undefined, body, obstacles)) pos.set(x,0,z)
       nearby.set(i, { ...body, x:pos.x, z:pos.z })
     }
-    for (let i=2; i<count(); i+=5) {
+    for (let i=2, end=count(); i<end; i+=5) {
       const {x,z} = path(i,lane,p.z,t)
       place(i,x,z)
     }
@@ -524,7 +524,7 @@ function crowd(scene: T.Scene, rides: ReturnType<typeof vehicle>[], traffic: Tra
         feet.push([x,y+.004,z,0,0])
       } else put(walkers[1],x,y,z,yaw,colors[kind])
     }
-    for (let i = 0; i < count(); i++) {
+    for (let i = 0, end = count(); i < end; i++) {
       const a = data[i][3], dir = i % 2 ? 1 : -1
       const lane = x0 + ((i % 5) - 2) * 48
       const {x,z} = nearby.get(i) ?? path(i,lane,z0,t)

@@ -198,6 +198,10 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
     session.zone = mode
     document.body.dataset.destination = mode
     if (mode === 'roof') {
+      if (!night.hp || night.dawn > 7.6) {
+        input.restart()
+        return
+      }
       audio.weather(false, false)
       void move.physics()
       world?.airspace.leave()
@@ -702,7 +706,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
       else night.tick(dt)
       const beginPhysics = performance.now()
       const steps = Math.ceil(dt * 90) || 1
-      for (let j = 0; j < steps; j++) move.tick(dt / steps)
+      for (let j = 0; j < steps; j++) move.tick(dt / steps, studio.mode !== 'idle')
       const physicsMS = performance.now() - beginPhysics
       debug.update()
       shade.position.set(move.pos.x, 0.009, move.pos.z)

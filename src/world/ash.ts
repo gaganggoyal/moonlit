@@ -405,7 +405,10 @@ export class Ash {
     h.person.position.set(0, 0.32, 0)
   }
   tick(dt: number) {
-    if (this.status) return
+    if (this.status) {
+      if (!this.w.studio.open) session.finish(this.status, this.elapsed, this.rescues === 5)
+      return
+    }
     const w = this.w,
       h = w.heli,
       p = h.p,
@@ -453,7 +456,7 @@ export class Ash {
       else this.place()
     }
     if (!this.status && this.elapsed > 210) this.status = 'ERUPTION PEAKED'
-    if (this.status) session.finish(this.status, this.elapsed, this.rescues === 5)
+    if (this.status && !w.studio.open) session.finish(this.status, this.elapsed, this.rescues === 5)
     this.flash.position.copy(p)
     this.flash.position.y -= 3.4
     this.flash.intensity = 97 + hot * 88 + Math.sin(t * 5) * 17

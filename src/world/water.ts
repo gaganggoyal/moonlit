@@ -97,18 +97,18 @@ export function flood(scene: T.Scene, gl: T.WebGLRenderer) {
   const asphalt = new T.MeshStandardMaterial({ roughness: 0.47, metalness: 0.06 })
   const planar = { value: 1 }
   asphalt.onBeforeCompile = (s) => {
-  const fields = {
-    mainRoad: { value: albedo('wet_asphalt') },
-    verge: { value: albedo('wet_ground') },
-    sideRoad: { value: albedo('cracked_road') },
-    mainSurface: { value: normalMap('wet_asphalt') },
-    sideSurface: { value: normalMap('cracked_road') },
-    mainOrm: {value:ormMap('wet_asphalt')},
-    sideOrm: {value:ormMap('cracked_road')},
-    maskMap: { value: atlas('puddle_mask_1k') },
-    waveMap: { value: atlas('raindrops_normal_512') },
-    planar,
-  }
+    const fields = {
+      mainRoad: { value: albedo('wet_asphalt') },
+      verge: { value: albedo('wet_ground') },
+      sideRoad: { value: albedo('cracked_road') },
+      mainSurface: { value: normalMap('wet_asphalt') },
+      sideSurface: { value: normalMap('cracked_road') },
+      mainOrm: {value:ormMap('wet_asphalt')},
+      sideOrm: {value:ormMap('cracked_road')},
+      maskMap: { value: atlas('puddle_mask_1k') },
+      waveMap: { value: atlas('raindrops_normal_512') },
+      planar,
+    }
     Object.assign(s.uniforms, weather, material.uniforms, fields)
     s.vertexShader =
       'varying vec3 roadP;\n' +

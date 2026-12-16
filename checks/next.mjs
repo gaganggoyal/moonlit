@@ -49,7 +49,17 @@ async function phone(zone){
     await p.setViewportSize({width,height})
     await p.waitForTimeout(350)
     await p.screenshot({path:out+'/'+zone+'-'+width+'.jpg',quality:88})
-    await p.touchscreen.tap(width/2,height/2)
+    const conflicts=await p.evaluate(()=>{
+      const elements=[...document.querySelectorAll('#mission-card,#toolbar,#stick,#mobile button,#readouts,#area,#help,#hud section:not(:empty),#waypoint span')]
+        .map(el=>({name:el.id||el.textContent,box:el.getBoundingClientRect()})).filter(e=>e.box.width>0)
+      return elements.flatMap(({name,box:a},i)=>elements.slice(i+1).filter(({box:b})=>
+        Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1 &&
+        Math.min(a.right,b.right)-Math.max(a.left,b.left)>1).map(b=>[name,b.name]))
+    })
+    if(conflicts.length){console.error('Overlap',zone,width,conflicts);process.exitCode=1}
+    const stick = await p.locator('#stick').boundingBox()
+    if(stick)await p.touchscreen.tap(stick.x+stick.width/2,stick.y+6)
+    if(width===640)await p.locator('#buttons button').first().tap()
   }
   console.log('touch',zone)
   await p.close()

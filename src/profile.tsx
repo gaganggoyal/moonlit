@@ -14,8 +14,7 @@ export function store(key: string, data: string) {
   try {
     localStorage.setItem('mn.' + key, data)
   } catch {
-    const el = document.querySelector('#notice')
-    if (el) el.textContent = 'Storage unavailable · session only'
+    void import('./files').then(({temporary}) => temporary('Storage unavailable · session only'))
   }
 }
 export const kits = [
