@@ -219,10 +219,15 @@ export function navigation(night: Night, air: Supplies) {
       ? 1
       : 0
     const edge = Math.min(.30, 92 / innerWidth)
-    const u = side ? side < 0 ? edge : 1 - edge : T.MathUtils.clamp(.5 + .5 * projected.x, edge, 1 - edge)
+    let u = side ? side < 0 ? edge : 1 - edge : T.MathUtils.clamp(.5 + .5 * projected.x, edge, 1 - edge)
     // On a narrow screen the target can project behind the mission panel.
-    const safeY = innerWidth * u < cardRight + 83 ? (cardBottom + 51) / innerHeight : .24
-    const v = T.MathUtils.clamp(side ? .48 : .5 - .5 * projected.y, Math.min(safeY, .78), .78)
+    const short = touch.matches && innerHeight < 551 && innerWidth > innerHeight
+    if (short) {
+      const right = session.zone === 'ash' ? .63 : 1 - edge
+      u = T.MathUtils.clamp(u, (cardRight + 85) / innerWidth, right)
+    }
+    const safeY = short ? .44 : innerWidth * u < cardRight + 83 ? (cardBottom + 51) / innerHeight : .24
+    const v = T.MathUtils.clamp(side ? .48 : .5 - .5 * projected.y, Math.min(safeY, .65), short ? .65 : touch.matches ? .64 : .78)
     pin.style.left = (100 * u) + '%'
     pin.style.top = (100 * v) + '%'
     const name = (side < 0 ? '◀  ' : '') + task.place + ' · ' + distance + ' m' + (side > 0 ? '  ▶' : '')

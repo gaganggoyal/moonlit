@@ -124,3 +124,7 @@ After every change, run `node checks/fixes.mjs` with the dev server on port 5173
 For the hands-free tests, run `node checks/hands-unit.mjs`. With the game running on port 4173, try `sh checks/local.sh packaged hf-privacy 'mode=street&skip' 100 hands` and repeat with `hf-phone`, `hf-missing`, `hf-bench-drive-High` or `hf-bench-drive-Low`. For a reproducible performance test, include the matching quality and the study flag in the URL as described in PERFORMANCE.md. The harness uses a canvas stream and simulated speech events. It never needs your real camera or microphone.
 
 All checks use a temporary browser context. The automatic test player is excluded from the packaged game. All rendering and audio synthesis run locally. Game assets are local. There are no ads or analytics. The optional voice commands use the browser speech service.
+
+### Playing on a small screen
+
+Move the stick or use WASD to leave the city orbit. F enters the nearest vehicle. Only the rescue car starts the delivery. On the map, in Pause or with the tab hidden, sound stops. Edit your player from Pause and use Cancel or Esc to undo changes. Ash Run guides you back if you pass the shore and ends on the fifth rescue or at timeout.

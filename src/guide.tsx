@@ -101,7 +101,7 @@ function guide(touch: boolean): Page {
     return {
       title: ash ? 'Ash Run' : 'Helicopter rescue',
       tip: (ash
-        ? 'Rescue five groups in 210 seconds. Stay clear of ash. '
+        ? 'Rescue five groups in 210 seconds. Stay clear of ash and turn back at the shore. '
         : 'Hold ' + (touch ? 'Up' : 'Space') +
           ' to rise. Turn toward L (left) or R (right) until the angle is near 0°. ') +
         'Hover low over the target, below 28 m. ' + (touch ? 'Tap Winch' : 'Press F once') +
@@ -147,8 +147,8 @@ function guide(touch: boolean): Page {
       title: 'City survey',
       tip: orbit
         ? (touch
-          ? 'Tap Orbit to take control. Swipe to look, then push the stick up to fly forward.'
-          : 'The camera circles the city automatically. Press C to take control, then hold W to fly forward.')
+          ? 'Move the stick to leave orbit. Swipe to look around.'
+          : 'The camera circles the city automatically. Hold W to fly forward from here.')
         : 'Look in the direction you want to travel. ' + (touch ? 'Tap Orbit' : 'Press C') +
           ' to return to the automatic tour.',
       keys: touch

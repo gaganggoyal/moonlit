@@ -603,7 +603,9 @@ export class Ash {
       this.inset.visible = true
       this.inset.scale.set(width, height, 1)
       this.inset.position
-        .set(0.482 * W - width / 2, h.view === 1 ? 0.33 * H - height / 2 : -0.386 * H + height / 2, -1)
+        .set(0.482 * W - width / 2, this.w.touch.matches
+          ? (innerWidth > innerHeight ? .5 * H - 58 * H / innerHeight - height / 2 : -.5 * H + 116 * H / innerHeight + height / 2)
+          : h.view === 1 ? 0.33 * H - height / 2 : -0.386 * H + height / 2, -1)
         .applyQuaternion(cam.quaternion)
         .add(cam.position)
       this.inset.quaternion.copy(cam.quaternion)

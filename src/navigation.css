@@ -164,3 +164,56 @@ body[data-zone="ash"] #navigation:not(.expanded) #mission-card {top:calc(3% + 13
   .expanded #mission-title{font-size:20px}
   #mission-brief {font-size:12px}
 }
+
+/* Keep the controls in separate rows on short phones, including browser chrome. */
+@media (pointer: coarse), (max-width: 740px) {
+  #toolbar .howTo span {display:none}
+  #toolbar .howTo {width:36px;justify-content:center}
+  #hud #baseLabel,body[data-zone] #area {
+    max-width:calc(94vw - 166px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  #readouts {padding:6px 8px;font-size:10px;letter-spacing:0}
+  #hud #boss {top:16%}
+  body[data-zone] #world #help {bottom:5px;font-size:10px;max-width:94vw}
+  body[data-zone] #buttons {bottom:41px}
+  #mobile #buttons {gap:4px;right:3vw}
+  #mobile #buttons button {padding:5px 8px;font-size:10px}
+  #asset-notice {bottom:34% !important;font-size:11px}
+  #stats {top:44%;right:2%}
+  #net {top:auto;bottom:29%;left:50%}
+}
+@media (max-width:650px) and (orientation:portrait) {
+  #mobile #stick {bottom:136px}
+  #mobile #fire {bottom:136px}
+  #mobile #buttons {bottom:12px}
+  body[data-zone] #mobile #buttons {bottom:44px}
+  body[data-zone] #mobile #stick {bottom:110px}
+  #hud #ammo,#hud #player {bottom:65px}
+  #hud #target {bottom:102px}
+  #hud #toast {top:36%;font-size:11px}
+  #hud #boss {top:15%;left:83%;width:24%}
+  #hud #wave {top:60px}
+  body[data-zone] #navigation:not(.expanded) #mission-card {top:128px}
+  body[data-zone="ash"] #navigation:not(.expanded) #mission-card {top:146px}
+  #readouts {top:64px}
+  #navigation:not(.expanded) #mission-card {top:110px}
+}
+@media (max-height:550px) and (orientation:landscape) {
+  #world #readouts {top:49px;max-width:62vw;padding:4px 8px}
+  #mobile #stick {bottom:22px;left:4vw}
+  #mobile #fire {bottom:66px}
+  #hud #player {bottom:14px;left:calc(4vw + 98px);width:84px}
+  #hud #ammo,#hud #target {right:23%;bottom:64px}
+  #hud #target {bottom:99px}
+  #hud #wave {font-size:10px;padding:9px}
+  #hud #toast {left:63%;max-width:35vw;top:25%;white-space:normal;font-size:10px}
+  #hud #boss {left:59%;width:24%}
+  #hud #baseLabel {max-width:28vw}
+  body[data-zone] #navigation:not(.expanded) #mission-card,
+  body[data-zone="ash"] #navigation:not(.expanded) #mission-card {top:96px;width:248px}
+  #navigation:not(.expanded) .map-frame {width:84px}
+  #navigation:not(.expanded) .map-frame canvas {height:54px}
+  #navigation:not(.expanded) .mission-copy {padding:4px 7px}
+  #navigation:not(.expanded) #mission-hint {font-size:10px}
+  #navigation:not(.expanded) #mission-title {font-size:12px}
+}
