@@ -5,14 +5,16 @@ globalThis.location = { search: '' }
 await build({
   entryPoints: ['src/motion.ts'],
   bundle: true,
-  // Movement only uses the geometry functions in art.ts. Tree-shake the player
-  // editor and its browser startup side effects when running in Node.
+  // The loading notice reads the active screen. Leave React and the
+  // browser-only menu out of this Node movement test.
   plugins: [{
     name: 'motion-test',
     setup(builder) {
-      builder.onResolve({ filter: /^\.\/profile$/ }, async (args) => ({
-        path: (await import('node:path')).resolve(args.resolveDir, 'profile.tsx'),
-        sideEffects: false,
+      builder.onResolve({ filter: /^\.\/profile$/ }, () => ({
+        path: 'profile', namespace: 'test-session',
+      }))
+      builder.onLoad({ filter: /.*/, namespace: 'test-session' }, () => ({
+        contents: "export const kits = [], tones = [], session = { screen: 'play' }",
       }))
     },
   }],
@@ -22,9 +24,11 @@ await build({
   platform: 'node',
   outfile: 'checks/.test.mjs',
 })
-const { Motion, physics } = await import('./.test.mjs')
-for (const engine of [undefined, await physics()]) {
-  const m = new Motion(engine)
+const { Motion } = await import('./.test.mjs')
+for (const engine of [false, true]) {
+  const m = new Motion()
+  if (engine) await m.physics()
+  m.keys.clear()
   m.keys.add('KeyW')
   for (let i = 0; i < 120; i++) m.tick(1 / 120)
   assert(Math.abs(m.pos.z - 0.88) < 0.1)
