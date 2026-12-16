@@ -46,7 +46,7 @@ export function skyDome(scene: T.Scene) {
   void main(){
    vec3 v=normalize(dir);float h=max(.01,v.y);
    vec2 p=v.xz*1.8/(h+.16)+vec2(.014*time,0.);
-   float n=fb(p+fb(p*.72)*1.6);
+   float n=mix(.46,fb(p+fb(p*.72)*1.6),smoothstep(-.015,.065,v.y));
    vec3 light=normalize(vec3(-.32+dawn*.154,.265-dawn*.106,-1.));
    float r=length(v-light);
    vec3 mist=mix(vec3(.12,.245,.34),vec3(1.35,.54,.156),dawn);
