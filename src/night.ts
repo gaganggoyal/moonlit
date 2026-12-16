@@ -108,10 +108,10 @@ export class Night {
     this.setup()
     session.show('play')
   }
-  spawn() {
+  spawn(opposite?: number) {
     const big = this.wave === 10 && this.spawned === 0
     const jump = !big && this.wave >= 2 && this.rng() < 0.32
-    const a = this.spawned % 4 === 3 && this.wave > 1 ? this.rng() * TAU : (this.rng() - 0.5) * 1.33
+    const a = opposite ?? (this.spawned % 4 === 3 && this.wave > 1 ? this.rng() * TAU : (this.rng() - 0.5) * 1.33)
     const v = new V(Math.sin(a), 0, -Math.cos(a))
     if (big) v.set(-0.11, 0, -1)
     v.multiplyScalar(1 / Math.max(Math.abs(v.x) / 14.7, Math.abs(v.z) / 13.66))
@@ -144,6 +144,7 @@ export class Night {
       stagger: 0,
     })
     this.spawned++
+    return a
   }
   cycle() {
     this.gun = (this.gun + 1) % 3
@@ -173,6 +174,7 @@ export class Night {
     this.foes.splice(this.foes.indexOf(e), 1)
     e.zombie.release()
     this.kills++
+    if (!this.foes.length) this.next = Math.min(this.next, this.elapsed + 1.75)
     this.stop = 0.047
     this.audio.play(710, 161, 0.2, 0.22, true)
     if (this.spawned === this.total && !this.foes.length) {
@@ -266,8 +268,10 @@ export class Night {
     this.elapsed += dt
     const duration = 59 + Math.min(15, this.wave)
     if (this.elapsed >= this.next && this.spawned < this.total) {
-      this.spawn()
-      this.next += duration / (this.total - 1)
+      const pair = this.wave >= 4 && this.spawned % 6 === 2 && this.spawned + 1 < this.total
+      const side = this.spawn()
+      if (pair) this.spawn(side + Math.PI)
+      this.next = this.elapsed + duration / (this.total - 1)
     }
     const player = this.move.pos
     for (const e of this.foes) {
