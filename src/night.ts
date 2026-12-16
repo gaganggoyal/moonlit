@@ -44,6 +44,9 @@ export class Night {
   score = 0
   combo = 0
   comboTime = 0
+  comboBonus = 0
+  recovery = 0
+  armour = 0
   cool = 0
   gun = 0
   rounds = [30, 7, 4]
@@ -98,6 +101,9 @@ export class Night {
     // rifle shots instead of three. At +35% it took the same three shots.
     if (i === 1) this.power += 0.5
     if (i === 2) this.speed *= 1.32
+    if (i === 3) this.recovery++
+    if (i === 4) this.armour++
+    if (i === 5) this.comboBonus += 2
     session.show('play')
   }
   again() {
@@ -175,6 +181,7 @@ export class Night {
     this.foes.splice(this.foes.indexOf(e), 1)
     e.zombie.release()
     this.kills++
+    this.hp = Math.min(this.max, this.hp + this.recovery)
     if (!this.foes.length) this.next = Math.min(this.next, this.elapsed + 1.75)
     this.stop = 0.047
     this.audio.play(710, 161, 0.2, 0.22, true)
@@ -183,7 +190,7 @@ export class Night {
       this.delay = 0.27
     }
     this.combo = this.comboTime > 0 ? Math.min(8, this.combo + 1) : 1
-    this.comboTime = 5.75
+    this.comboTime = 5.75 + this.comboBonus
     this.score += (e.big ? 2000 : e.jump ? 160 : 100) * this.combo
     this.record()
   }
@@ -311,7 +318,7 @@ export class Night {
           this.move.dash < 1.12 &&
           e.stagger <= 0
         ) {
-          this.hp -= e.big ? 23 : 9
+          this.hp -= Math.max(1, (e.big ? 23 : 9) - this.armour)
           this.hurt = 0.84
           this.move.vel.addScaledVector(dir.normalize(), 7)
           this.audio.play(178, 42, 0.46, 0.41)
@@ -347,7 +354,7 @@ export class Night {
         this.tell('DAWN OVER MEGHPUR', 6)
         return
       }
-      const perk = [3, 6, 9].includes(this.wave)
+      const perk = this.wave % 3 === 0
       this.wave++
       this.hp = Math.min(this.max, this.hp + 25)
       this.delay = 3

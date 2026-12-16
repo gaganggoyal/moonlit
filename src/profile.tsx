@@ -382,6 +382,11 @@ export function Panels() {
           'Second wind · +30 max HP and heal',
           'Heavy hitter · +50% base damage',
           'Quick hands · 32% faster reloads',
+          ...(session.wave > 10 ? [
+            'Second chance · Heal 1 HP per kill',
+            'Reinforced · Take 1 less damage per hit',
+            'Hot streak · Keep combos for 2 more seconds',
+          ] : []),
         ].map((v, i) => (
           <button key={v} onClick={() => session.choose(i)}>
             {v}
