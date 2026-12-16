@@ -109,10 +109,19 @@ export function performanceManager(
   const times: number[] = [],
     ms: number[] = []
   gl.info.autoReset = false
+  // Keep the desktop presets at 1x. On dense screens spend spare frame time
+  // on real pixels, up to 2x on both axes and a bounded render target.
+  function ceiling() {
+    const density = safe ? 1 : Math.min(2, devicePixelRatio || 1)
+    const limit = Math.max(innerWidth, innerHeight)
+    return density > 1
+      ? Math.min(density, 3200 / limit, Math.sqrt(5200000 / (innerWidth * innerHeight)))
+      : Math.min(set.scale, set.max / limit)
+  }
   const select = (key: string) => {
     q = key === 'Low' || key === 'Medium' || key === 'High' ? key : small ? 'Low' : 'High'
     set = presets[q]
-    scale = set.scale
+    scale = Math.min(ceiling(), devicePixelRatio > 1 ? (q === 'High' ? 2 : 1.35) : set.scale)
     w = 0
     rain.particles.rain.instanceCount = set.drops
     rain.particles.spray.instanceCount = Math.floor(set.drops * 0.0475)
@@ -140,7 +149,7 @@ export function performanceManager(
   function adapt(fps: number) {
     if (fps < (q === 'Low' ? 29 : 56)) {
       smooth = 0
-      if (++slow < 2 || scale <= set.scale * 0.72) return
+      if (++slow < 2 || scale <= Math.min(set.scale, ceiling()) * 0.72) return
       scale *= 0.91
       if (climbed) patience = Math.min(160, patience * 2)
       climbed = false
@@ -154,8 +163,8 @@ export function performanceManager(
       climbed = false
       patience = 5
     }
-    if (scale < set.scale && smooth >= patience) {
-      scale = Math.min(set.scale, scale / 0.91)
+    if (scale < ceiling() && smooth >= patience) {
+      scale = Math.min(ceiling(), scale / 0.91)
       climbed = true
       smooth = 0
       hold = 1
@@ -165,7 +174,7 @@ export function performanceManager(
   return {
     begin() {
       gl.info.reset()
-      const s = Math.min(scale, set.max / Math.max(innerWidth, innerHeight))
+      const s = Math.min(scale, ceiling())
       const width = Math.round(innerWidth * s),
         height = Math.round(innerHeight * s)
       if (w !== width || h !== height || gl.domElement.width !== width) {

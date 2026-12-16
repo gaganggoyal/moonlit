@@ -48,6 +48,7 @@ function Game() {
     <>
       <Canvas
         gl={{ antialias: false, alpha: false }}
+        // performanceManager owns physical buffer dimensions, including Retina scaling.
         dpr={1}
         camera={{ near: 0.045, far: 700, fov: 60 }}
       >
