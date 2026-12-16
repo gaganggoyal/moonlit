@@ -22,6 +22,12 @@ document.querySelector('#start-route')!.addEventListener('click', () => {
   startGame()
 })
 const params = new URLSearchParams(location.search)
+const valid = ['roof','street','stairs','city','helicopter','jet','plane','ash']
+if (params.has('mode') && !valid.includes(params.get('mode')!)) {
+  // Clear invalid play flags before main reads them after a menu selection.
+  history.replaceState(null, '', location.pathname)
+  for (const key of [...params.keys()]) params.delete(key)
+}
 // Explicit play links, recovery and recorded takes go straight to the requested view.
 if (
   [
