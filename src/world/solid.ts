@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { streetscape } from './streetscape'
 import { blocks } from './ring'
 
 // Everything on the street that stops a walker, a vehicle or the camera, as upright
@@ -22,6 +23,15 @@ export const bodies: Body[] = [
   { w: 0.78, l: 1.38, high: 1.94 },
   { w: 1.27, l: 2.42, high: 1.54 },
 ]
+
+// Use the same placements as the art, even while a model is still loading.
+const furniture: Solid[] = [{x: 19.15, z: 4.8, w: .75, l: 2.3, high: 3.1}]
+const { props } = streetscape([])
+for (const [id, w, l] of [
+  ['streetlight', .18, .18], ['power_poles', .22, .22],
+  ['bench', .34, 1.03], ['bin', .34, .34], ['covered_car', 1, 2.3],
+] as const)
+  for (const [x, y, z, h] of props[id]) furniture.push({x, z, w, l, high: y + h})
 
 const cells = new Map<string, { walls: Solid[]; views: Solid[] }>()
 /** Towers, shops and covered cars near a point: `walls` for bodies, `views` for the camera. */
@@ -52,8 +62,12 @@ export function around(x: number, z: number) {
         })
         walls.push(box(6.6, 10.7, 11.5, 0, 4.5))
         views.push(box(6.5, 10.7, 11.5, -9, 4.5), box(5.7, 7.1, 11.3, 2.65, 3.15), box(7.1, 10.7, 9.9, 4.4, 15))
-        if (b % 2) walls.push({ x: 24 + side * 8.56, z: b * 48 + 15.27, w: 0.98, l: 2.3, high: 1.7 })
       }
+  for (const item of furniture) {
+    if (Math.abs(i * 48 - item.x) > 40 || Math.abs(j * 48 - item.z) > 40) continue
+    walls.push(item)
+    views.push(item)
+  }
   const cell = { walls, views }
   cells.set(key, cell)
   return cell
@@ -134,6 +148,8 @@ export function advance(
 export function reach(from: T.Vector3, way: T.Vector3, boxes: Solid[], air = 0.22) {
   let free = 1
   for (const s of boxes) {
+    if (Math.abs(s.x - from.x) > s.w + air + Math.abs(way.x) ||
+        Math.abs(s.z - from.z) > s.l + air + Math.abs(way.z)) continue
     let enter = 0,
       leave = free
     for (const [start, step, low, high] of [

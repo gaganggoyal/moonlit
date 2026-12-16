@@ -15,7 +15,8 @@ export function streetscape(shops: Stall[]) {
   for (const side of [-1, 1]) {
     const turn = (-side * Math.PI) / 2
     for (let j = -18; j <= 18; j++) {
-      const x = 24 + side * 5.64,
+      // Leave room for the rescue boat at the market quay.
+      const x = 24 + side * (side === 1 && j === -1 ? 6.65 : 5.64),
         z = j * 26 + 9 + side * 3
       const curb = Math.abs(z - Math.round(z / 48) * 48) < 12 ? 0.295 : 0
       const led = (j + side + 99) % 3 === 1
