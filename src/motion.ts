@@ -73,7 +73,7 @@ export class Motion {
     this.yaw -= x * 0.00245
     this.pitch = clamp(this.pitch - y * 0.0022, -1.05, 1.18)
   }
-  tick(dt: number) {
+  tick(dt: number, recording = false) {
     this.yaw -= input.steering * dt * 1.8
     const cs = Math.cos(this.yaw),
       sn = Math.sin(this.yaw)
@@ -102,7 +102,8 @@ export class Motion {
       return
     }
     const delta = this.vel.clone().multiplyScalar(dt)
-    if (this.simulate) this.simulate(delta)
+    // A late Rapier import must never change the collision solver halfway through a take.
+    if (this.simulate && !recording) this.simulate(delta)
     else {
       this.pos.add(delta)
       for (const [x, z, w, d, h] of obstacles) {
