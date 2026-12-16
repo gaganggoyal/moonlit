@@ -96,6 +96,7 @@ export function performanceManager(
   let slow = 0,
     smooth = 0,
     patience = 5,
+    tries = 0,
     climbed = false,
     frozen = false,
     zone = session.zone
@@ -116,15 +117,25 @@ export function performanceManager(
     const limit = Math.max(innerWidth, innerHeight)
     return density > 1
       ? Math.min(density, 3200 / limit, Math.sqrt(5200000 / (innerWidth * innerHeight)))
-      : Math.min(set.scale, set.max / limit)
+      : base()
   }
-  let steadyRoad = 0, upgradeWait = 20, promoted = false
+  // The size each preset was tuned at. Auto judges a preset here and not at the extra
+  // sharpness of a dense screen, which a good machine may have to give up first.
+  function base() {
+    return Math.min(set.scale, set.max / Math.max(innerWidth, innerHeight))
+  }
+  const dense = () => devicePixelRatio > 1 && !safe
+  // Smooth seconds before the Medium road reflects, and before Auto tries a higher preset.
+  let steadyRoad = 0, roadWait = 3, steady = 0, upgradeWait = 20, promoted = false
   const select = (key: string) => {
     session.reflect = false
     steadyRoad = 0
     q = key === 'Low' || key === 'Medium' || key === 'High' ? key : small ? 'Low' : 'High'
     set = presets[q]
-    scale = Math.min(ceiling(), devicePixelRatio > 1 ? (q === 'High' ? 2 : 1.35) : set.scale)
+    // Auto opens a little sharper than the base size, and a preset that it changes to
+    // later starts at the base size and gets sharper from there.
+    const sharp = choice !== 'Auto' ? (q === 'High' ? 2 : 1.35) : key === 'Auto' || small ? 1.35 : base()
+    scale = Math.min(ceiling(), dense() ? sharp : set.scale)
     w = 0
     rain.particles.rain.instanceCount = set.drops
     rain.particles.spray.instanceCount = Math.floor(set.drops * 0.0475)
@@ -133,7 +144,7 @@ export function performanceManager(
     session.active = q
     if (!safe) lighting(gl)
     hold = 2
-    slow = smooth = 0
+    slow = smooth = steady = 0
     patience = 5
     climbed = false
   }
@@ -143,8 +154,9 @@ export function performanceManager(
     store('quality', v)
     auto = choice === 'Auto'
     upgradeWait = 20
+    roadWait = 3
     promoted = false
-    samples = elapsed = warm = 0
+    samples = elapsed = warm = tries = 0
     select(choice)
   }
   session.quality = choice
@@ -153,10 +165,19 @@ export function performanceManager(
   // game runs smoothly. A step up that does not last doubles the wait for the next.
   function adapt(fps: number) {
     const automatic = choice === 'Auto' && !safe
-    const floor = Math.min(set.scale, ceiling()) * .72
+    const floor = base() * .72
     if (fps < (q === 'Low' && !automatic ? 29 : 56)) {
-      smooth = 0
+      smooth = steady = 0
       if (++slow < 2) return
+      // Extra sharpness goes first, then the Medium reflections. They wait longer each
+      // time before they come back, so the road does not keep changing.
+      if (session.reflect && scale <= base()) {
+        session.reflect = false
+        steadyRoad = slow = 0
+        roadWait = Math.min(180, Math.max(45, roadWait * 2))
+        hold = 1
+        return
+      }
       if (scale <= floor) {
         if (automatic && q !== 'Low' && slow >= 4) {
           if (promoted) upgradeWait = Math.min(180, upgradeWait * 2)
@@ -178,7 +199,9 @@ export function performanceManager(
       climbed = false
       patience = 5
     }
-    if (automatic && q !== 'High' && scale >= ceiling() && smooth >= upgradeWait) {
+    // Medium that stays smooth this sharp leaves enough room for High at its base size.
+    steady = scale >= (small ? ceiling() : Math.min(ceiling(), 1.35)) ? steady + 1 : 0
+    if (automatic && q !== 'High' && steady >= upgradeWait) {
       promoted = true
       select(q === 'Low' ? 'Medium' : 'High')
       return
@@ -262,11 +285,13 @@ export function performanceManager(
       }
       if (elapsed >= 1) {
         const fps = samples / elapsed
-        if (q === 'Medium' && (zone === 'street' || zone === 'stairs') && fps >= 59.5) {
-          if (++steadyRoad >= 3) session.reflect = true
-        } else {
+        // Once on, the reflections stay until adapt() needs the time back.
+        if (q !== 'Medium' || (zone !== 'street' && zone !== 'stairs')) {
           steadyRoad = 0
           session.reflect = false
+        } else if (!session.reflect) {
+          steadyRoad = fps >= 59.5 ? steadyRoad + 1 : fps < 56 ? 0 : steadyRoad
+          session.reflect = steadyRoad >= roadWait
         }
         label.textContent = q.toUpperCase() + '   ' + fps.toFixed(1) + ' FPS'
         label.hidden = !session.fps && !bench
@@ -274,6 +299,16 @@ export function performanceManager(
         const loading = warm < 10 && document.body.dataset.assets === 'pending'
         if (hold > 0) hold--
         else if (auto && warm > 3 && !loading) {
+          // On a dense screen go down to the base size first. One smooth second out of
+          // three there is enough to keep the effects, since the first ones often stutter.
+          if (dense() && !small && fps < 53 && ++tries < 4) {
+            if (scale > base()) {
+              scale = base()
+              hold = 2
+            }
+            elapsed = samples = 0
+            return
+          }
           const desired = fps < 34 ? 'Low' : fps < 53 ? 'Medium' : small ? 'Medium' : 'High'
           if (q !== desired) select(desired)
           auto = false

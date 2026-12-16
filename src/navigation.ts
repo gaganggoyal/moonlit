@@ -60,7 +60,7 @@ function objective(n: Night, air: Supplies, w?: World): Task {
         'Rescue ' + (i + 1) + '/' + stops.length + ' · ' + Math.floor(clock/60) + ':' + String(clock%60).padStart(2,'0'),
       title: s.tiers ? 'Reach the street' : stop?.step ?? 'Evacuees ashore',
       hint: s.tiers ? forward + ' to descend' : !stop ? 'Shelter reached' :
-        !aboard ? s.ride ? board + ' to exit' : near + 1 === stop.ride ? board + ' to board' :
+        !aboard ? s.deep ? 'Take the boat back west first' : s.ride ? board + ' to exit' : near + 1 === stop.ride ? board + ' to board' :
           'Walk to the marked ' + (stop.ride === 3 ? 'boat' : 'car') :
           i === 8 ? 'Head east along the cross street' : 'Follow the gold marker',
       brief: !stop ? 'Deliveries completed on this device · ' + read('deliveries', '1')

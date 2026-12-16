@@ -152,7 +152,7 @@ export class World {
     text('readouts', data)
     if (this.touch.matches) {
       if (this.mode === 'street' || this.mode === 'stairs') {
-        help = this.street.tiers ? 'Hold the stick up to go downstairs' : this.street.ride
+        help = this.street.tiers ? 'Hold the stick up to go downstairs' : this.street.refused > 0 ? help : this.street.ride
           ? 'Push up to drive · Tilt left or right to steer' : this.street.closest() >= 0
           ? 'Tap Enter / Exit to get in' : 'Walk up to a parked vehicle'
       } else if (this.mode === 'city') help = this.auto ? 'Tap Orbit for manual flight' : 'Swipe to look · Use the stick to fly'

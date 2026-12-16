@@ -599,6 +599,8 @@ export class Street {
   along = 0
   scraping = false
   jolt = 0
+  /** Seconds left to say why getting out was not possible. */
+  refused = 0
   impactAt = 0
   // How much of its usual distance the camera has: to the side, and behind.
   room = { side: 1, back: 1 }
@@ -714,12 +716,17 @@ export class Street {
     this.crowd.nearby.clear()
     this.impactAt = this.jolt = this.stride = this.walk = 0
     this.scraping = false
+    this.refused = 0
     this.room.side = this.room.back = 1
     this.p.set(24, 0, 6.8)
     this.tiers = mode === 'stairs' ? 0.001 : 0
     if (this.tiers) this.p.set(14.94, 32, 7)
     this.world.pitch = -0.145
     this.world.yaw = 0
+  }
+  /** In the boat, too far into the flood to step out of it. */
+  get deep() {
+    return this.ride === 3 && this.p.x > floodEdge + 4
   }
   closest() {
     let nearest = -1, range = 5.1 ** 2
@@ -747,6 +754,7 @@ export class Street {
           this.speed = 0
           return
         }
+      this.refused = 2.5
       return
     }
     const i = this.closest()
@@ -1037,10 +1045,11 @@ export class Street {
       prompt = this.tiers
         ? 'W   Descend to the street'
         : this.ride
-          ? 'W   Drive    ·    S   Reverse    ·    A / D   Steer    ·    Space   Brake    ·    F   Exit'
+          ? 'W   Drive    ·    S   Reverse    ·    A / D   Steer    ·    Space   Brake' + (this.deep ? '' : '    ·    F   Exit')
           : nearest >= 0
             ? 'F   Enter ' + roadNames[nearest + 1]
             : this.delivery.complete ? 'Mission complete · Free roam' : 'Follow the gold marker'
+    this.refused = Math.max(0, this.refused - dt)
     w.info(
       district(p.x, p.z),
       this.tiers ? Math.ceil(p.y) + ' M ABOVE STREET' : roadNames[this.ride].toUpperCase() +
@@ -1048,6 +1057,7 @@ export class Street {
         (this.ride ? Math.round(Math.abs(this.speed) * 3.6) + ' KM/H   ·   ' : '') +
         Math.round(depthHere * 100) +
         ' CM WATER',
+      this.refused > 0 ? (this.deep ? 'The water is too deep to get out here' : 'No room to get out here') :
       p.x > floodEdge - 6 && this.ride !== 3 ? 'Deep flood · Rescue boat required' :
       prompt + (this.tiers || this.ride ? '' : '    ·    W / S   Forward / back    ·    A / D   Left / right') + '    ·    /   Controls',
     )
