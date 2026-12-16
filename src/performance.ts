@@ -118,7 +118,7 @@ export function performanceManager(
       ? Math.min(density, 3200 / limit, Math.sqrt(5200000 / (innerWidth * innerHeight)))
       : Math.min(set.scale, set.max / limit)
   }
-  let steadyRoad = 0
+  let steadyRoad = 0, upgradeWait = 20, promoted = false
   const select = (key: string) => {
     session.reflect = false
     steadyRoad = 0
@@ -142,6 +142,8 @@ export function performanceManager(
     session.quality = choice = v
     store('quality', v)
     auto = choice === 'Auto'
+    upgradeWait = 20
+    promoted = false
     samples = elapsed = warm = 0
     select(choice)
   }
@@ -150,9 +152,19 @@ export function performanceManager(
   // Lower the resolution after two slow seconds in a row and raise it again once the
   // game runs smoothly. A step up that does not last doubles the wait for the next.
   function adapt(fps: number) {
-    if (fps < (q === 'Low' ? 29 : 56)) {
+    const automatic = choice === 'Auto' && !safe
+    const floor = Math.min(set.scale, ceiling()) * .72
+    if (fps < (q === 'Low' && !automatic ? 29 : 56)) {
       smooth = 0
-      if (++slow < 2 || scale <= Math.min(set.scale, ceiling()) * 0.72) return
+      if (++slow < 2) return
+      if (scale <= floor) {
+        if (automatic && q !== 'Low' && slow >= 4) {
+          if (promoted) upgradeWait = Math.min(180, upgradeWait * 2)
+          promoted = false
+          select(q === 'High' ? 'Medium' : 'Low')
+        }
+        return
+      }
       scale *= 0.91
       if (climbed) patience = Math.min(160, patience * 2)
       climbed = false
@@ -165,6 +177,11 @@ export function performanceManager(
     if (climbed && smooth >= 30) {
       climbed = false
       patience = 5
+    }
+    if (automatic && q !== 'High' && scale >= ceiling() && smooth >= upgradeWait) {
+      promoted = true
+      select(q === 'Low' ? 'Medium' : 'High')
+      return
     }
     if (scale < ceiling() && smooth >= patience) {
       scale = Math.min(ceiling(), scale / 0.91)
@@ -239,6 +256,7 @@ export function performanceManager(
       frozen = dt > 0.25
       if (freeze || zone !== session.zone) {
         zone = session.zone
+        smooth = slow = 0
         elapsed = samples = 0
         hold = 2
       }
