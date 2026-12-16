@@ -41,7 +41,7 @@ export class Music {
     }
   }
   setVolume(v: number) {
-    if (this.bus) this.bus.gain.value = v * 2.3
+    if (this.bus) this.bus.gain.value = v * 2.7
   }
   /** Called with every frame of play. Louder comes on the next bar, quieter waits a while. */
   follow(name: ThemeName, level: number, slow: boolean, dt: number) {
@@ -214,8 +214,8 @@ export function soundtrack(sound: Sound, night: Night, air: ReturnType<typeof av
       const flying = there && (world.mode === 'jet' || world.mode === 'plane') ? world.flight : undefined
       if (flying) sound.engine(world!.mode, flying.speed / 150, flying.throttle, flying.view === 1 || flying.view === 4)
       else if (there && (world.mode === 'street' || world.mode === 'stairs') && world.street.ride) {
-        const { ride, speed, push } = world.street
-        sound.engine(['', 'car', 'auto', 'boat'][ride], Math.abs(speed) / [1, 19, 12, 22][ride], push)
+        const { ride, speed, push, rush } = world.street
+        sound.engine(['', 'car', 'auto', 'boat'][ride], Math.abs(speed) / [1, 19, 12, 22][ride], push, false, rush)
       } else if (there && (world.mode === 'helicopter' || world.mode === 'ash'))
         sound.engine('heli', world.heli.power, world.heli.power, world.heli.view === 1)
       else sound.engine('')

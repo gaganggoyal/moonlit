@@ -42,7 +42,7 @@ export function Controls() {
       : zone === 'city'
         ? [['Orbit', 'KeyC'], ['Up', 'Space'], ['Down', 'KeyQ']]
         : exploring
-          ? [['Enter / Exit', 'KeyF'], ['Brake', 'Space']]
+          ? [['Enter / Exit', 'KeyF'], ['Horn', 'KeyH'], ['Brake', 'Space'], ['Run / Boost', 'ShiftLeft']]
         : [
             ['Jump', 'Space'],
             ['Dash', 'ShiftLeft'],
@@ -119,6 +119,7 @@ export function Controls() {
           {actions.map(([text, v]) => (
             <button
               key={v}
+              data-key={v}
               onPointerDown={command(v)}
               onLostPointerCapture={() => {
                 if (exploring) act('up:' + v)
@@ -212,7 +213,7 @@ function CreditList({ back }: { back: () => void }) {
           Original artwork and engineering for Meghpur. Local prop meshes have been simplified for
           browser rendering.
         </p>
-        {['Street materials', 'City props', 'Weather & skies', 'Photo references', 'Traffic & pedestrians'].map((title, i) => (
+        {['Street materials', 'City props', 'Weather & skies', 'Photo references', 'Traffic & pedestrians', 'Sound recordings'].map((title, i) => (
           <section key={title}>
             <h3>{title}</h3>
             {i === 3 && (
@@ -223,7 +224,7 @@ function CreditList({ back }: { back: () => void }) {
                 ([name]) =>
                   (name.startsWith('reference/')
                     ? 3
-                    : /\/(characters|vehicles)\//.test(name) ? 4 : name.includes('/props/') || name.includes('/district/')
+                    : name.includes('/sound/') ? 5 : /\/(characters|vehicles)\//.test(name) ? 4 : name.includes('/props/') || name.includes('/district/')
                       ? 1
                       : name.includes('generated') ||
                           name.includes('/env/') ||

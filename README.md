@@ -45,11 +45,13 @@ For more driving practice, [open the street guide](http://127.0.0.1:4173/?mode=s
 
 On touchscreens, drag the left stick and aim with a swipe on the view. The right side has fire and action buttons. Green-lit supply crates restore health and reload your equipment. The orange warning points toward a threat outside the view. Survive waves 3, 6 and 9 to pick perks. The first two also unlock Orchid dusk and Sunrise XI. Defeat the rooftop boss and clear wave 10 to see dawn. You can continue in endless mode at dawn. If you clear the roof early, the next climber arrives within two seconds while enemies are still due. From wave four, watch for pairs coming from opposite sides.
 
-### Music and engines
+### Music and sound
 
-Every place has its own music, and it follows what happens. The roof starts quietly, and the drums come in as zombies climb up. A crowd, low health or the Drowned King brings in everything. On the street the tabla joins when you drive, and the last 75 seconds of the rescue push harder. Planes, the helicopter and dawn share a brighter theme. Ash Run has its own. The car, auto, boat, helicopter, jet and plane have engine sounds.
+Every place has its own music, and it follows what happens. The roof starts quietly, and the drums come in as zombies climb up. A crowd, low health or the Drowned King brings in everything. On the street the tabla joins when you drive, and the last 75 seconds of the rescue push harder. Planes, the helicopter and dawn share a brighter theme. Ash Run has its own.
 
-Use the **Music** slider in Pause to change the music alone. **Volume** and **M** change everything. The first part starts a few seconds after you arrive and the rest joins in over the next ten seconds or so, longer on a busy computer. The game composes the sound itself in `src/score.ts`, without recordings or downloads.
+On the street you hear your own engine, the cars, autos, buses and trucks that pass you, their horns, the people around you and your footsteps in the water. Honk with **H** and somebody usually honks back. The roof hears the streets below from far away.
+
+Use the **Music** slider in Pause to change the music alone. **Volume** and **M** change everything. The first part starts a few seconds after you arrive and the rest joins in over the next ten seconds or so, longer on a busy computer. The game composes the music itself in `src/score.ts` and builds the engines in `src/engines.ts`. `src/bustle.ts` mixes the traffic and the people. Three CC0 recordings in `public/assets/sound`, about 1 MB together, add distant traffic and voices. Pause → Credits names their authors.
 
 ### Rooftop zombies
 
@@ -87,7 +89,7 @@ Press Escape or tap Pause. Pick a destination. Returning to Rooftop 7 resumes th
 |---|---|
 | City survey | Move with the stick or WASD to leave orbit. C switches between orbit and manual flight. Drag to look. WASD moves, Space climbs, Q descends and Shift speeds up. |
 | Roof stairs | Hold W to descend. At street level, walk toward the car, auto or boat. |
-| Flooded streets | Follow the timed car and boat route to Basin shelter. F enters the nearest vehicle or exits the current one. Only the rescue car starts the clock. WASD drives and Space brakes. Vehicles, people, stairs, street furniture and shops are solid. Drivers stop for you and sound their horns after a wait. Impact shake follows Camera shake. |
+| Flooded streets | Follow the timed car and boat route to Basin shelter. F enters the nearest vehicle or exits the current one. Only the rescue car starts the clock. WASD drives and Space brakes. Hold Shift to boost for up to four seconds. The bar refills in seven. Once it is empty, let go of Shift before you use it again. H is the horn. On foot, Shift runs. Vehicles, people, stairs, street furniture and shops are solid. Drivers stop for you and sound their horns after a wait. Impact shake follows Camera shake. |
 | Helicopter | Space and Shift change altitude. W and S fly forward and back, A and D turn, Q and E move sideways. Follow the bearing to a raft. Hover within 4.5 m horizontally, lower than 28 m above it, then press F to winch. L toggles the lamp, H aligns the camera and C cycles views. |
 | Varuna jet or Nimbus plane | Takeoff starts assisted. C cycles six views. W and S pitch down and up. A and D bank. Using pitch or bank takes manual control. Shift adds power, Space reduces it. G operates the gear and R restarts. A crash costs 15 seconds and returns you to your last scored ring or the runway. Walk inside with W and S in cabin view. |
 | Ash Run | Use the helicopter controls to lift five groups in 210 seconds. Keep an eye on temperature and ash. Move away from the plume to recover power. Turn back when the shore warning appears. The last rescue, timeout or engine failure ends the run. R retries. Low disables the inset camera. |
@@ -130,7 +132,7 @@ The playable files in dist have no package install step. The source uses Vite, T
 
 Use npm run dev to work on the source, npm run build to type-check and rebuild, and node checks/motion.mjs for movement checks. The optional browser checks need Playwright Core and installed Google Chrome. Set PLAYWRIGHT_CORE to an installed package directory if needed. With the packaged game running on port 4173, run sh checks/local.sh presets to sample each preset or sh checks/local.sh release for onboarding, touch and load failures. The ten-wave accelerated trial is development-only. With the dev server on port 5173, use PORT=5173 sh checks/local.sh 06-endless 'skip&trial' 400 night.
 
-After every change, run `node checks/fixes.mjs` with the dev server on port 5173, or put `PORT=...` in front of it for another port. It tests the eight bugs that were fixed after the first version and takes a minute or two. Every line has to say PASS.
+After every change, run `node checks/fixes.mjs` with the dev server on port 5173, or put `PORT=...` in front of it for another port. It tests the eight bugs that were fixed after the first version and takes a minute or two. Every line has to say PASS. `node checks/boost.mjs` does the same for the boost, the horn and the street sounds.
 
 With the dev server on port 5174, run `PORT=5174 node checks/next-features.mjs` to check mission results, input, preferences and Studio replay across graphics levels. Use `PORT=5174 node checks/next.mjs review phone` to capture the four touch layouts in each destination.
 

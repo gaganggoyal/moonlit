@@ -599,6 +599,15 @@ export class Street {
   along = 0
   /** How hard the engine works, for its sound. */
   push = 0
+  /** What is left of the boost, if it is on, and how far the rush of it has built up. */
+  fuel = 1
+  boosting = false
+  rush = 0
+  private spent = false
+  /** The horn sounds for a moment after a tap and for as long as the key is down. */
+  private blast = 0
+  get horn() { return this.ride > 0 && (this.blast > 0 || input.keys.has('KeyH')) }
+  private foot = 0
   scraping = false
   jolt = 0
   /** Seconds left to say why getting out was not possible. */
@@ -718,7 +727,9 @@ export class Street {
     this.crowd.nearby.clear()
     this.impactAt = this.jolt = this.stride = this.walk = 0
     this.scraping = false
-    this.refused = 0
+    this.refused = this.rush = this.blast = this.foot = 0
+    this.fuel = 1
+    this.boosting = this.spent = false
     this.room.side = this.room.back = 1
     this.p.set(24, 0, 6.8)
     this.tiers = mode === 'stairs' ? 0.001 : 0
@@ -754,6 +765,7 @@ export class Street {
           this.p.copy(q)
           this.ride = 0
           this.speed = 0
+          this.door()
           return
         }
       this.refused = 2.5
@@ -765,7 +777,30 @@ export class Street {
       this.p.copy(this.vehicles[i].root.position)
       this.heading = this.vehicles[i].root.rotation.y
       this.world.yaw = 0
+      this.fuel = 1
+      this.rush = 0
+      this.door()
     }
+  }
+  private door() {
+    const { audio } = this.world
+    audio.play(210, 62, .16, .4, false, 0, .004)
+    audio.play(1500, 190, .12, .42, true, .01, .003)
+  }
+  honk() {
+    if (this.ride) this.blast = .2
+  }
+  /** The boost lasts four seconds and needs seven to fill up. Once it is empty, let go first. */
+  private surge(gas: number, dt: number) {
+    const want = input.shift && gas > 0 && !input.braking, was = this.boosting
+    if (!want) this.spent = false
+    this.boosting = want && !this.spent && this.fuel > 0
+    if (this.boosting) {
+      this.fuel = Math.max(0, this.fuel - dt / 4)
+      this.spent = !this.fuel
+      if (!was) this.world.audio.play(500, 5200, .7, .5, true, 0, .12)
+    } else this.fuel = Math.min(1, this.fuel + dt / 7)
+    this.rush += (+this.boosting - this.rush) * (1 - Math.exp(-dt * (this.boosting ? 4 : 2.2)))
   }
   updateSigns() {
     const p = this.world.camera.position
@@ -854,10 +889,8 @@ export class Street {
     if (this.tiers) {
       if (this.tiers > 3.6) add(0, { x: 21, z: 6 }, 0, 0, 1.6)
     } else add(this.ride, this.p, this.heading, this.along, this.ride ? 6.6 : 5.2)
-    this.traffic.step(dt, this.world.t, this.p.x, this.p.z, obstacles, (distance, side, tone) => {
-      const level = .075 * (1 - distance / 30), pan = clamp(side / 13, -.8, .8)
-      for (const hz of [tone, tone * 1.23]) this.world.audio.play(hz, hz * .98, .42, level, false, 0, .04, pan)
-    })
+    this.traffic.step(dt, this.world.t, this.p.x, this.p.z, obstacles, (distance, side, kind) =>
+      this.world.audio.hoot(kind === 1 ? 'auto' : kind === 2 || kind === 4 ? 'bus' : 'car', distance, clamp(side / 13, -.8, .8)))
   }
   impact(speed: number, angle: number, side: number) {
     const w = this.world
@@ -950,9 +983,11 @@ export class Street {
     } else if (this.ride) {
       const v = this.vehicles[this.ride - 1],
         boat = this.ride === 3
-      const top = boat ? 10 + depthHere * 16 : (this.ride === 2 ? 12 : 19) * (1 - depthHere * 0.72)
-      this.speed +=
-        (gas * top * (gas < 0 ? 0.48 : 1) - this.speed) * (1 - Math.exp(-dt * (input.braking ? 9 : 1.41)))
+      this.surge(gas, dt)
+      const top = (boat ? 10 + depthHere * 16 : (this.ride === 2 ? 12 : 19) * (1 - depthHere * 0.72)) *
+        (1 + (boat ? .4 : .6) * this.rush)
+      this.speed += (gas * top * (gas < 0 ? 0.48 : 1) - this.speed) *
+        (1 - Math.exp(-dt * (input.braking ? 9 : 1.41 + .6 * this.rush)))
       this.push = input.braking ? 0 : Math.abs(gas)
       const dir = this.steer(turn * dt * 1.55 * clamp(this.speed / 5, -1, 1), dt, boat ? 645 : 440)
       p.y = boat ? -0.24 + Math.sin(t * 2.6) * 0.072 : -depthHere * 0.64
@@ -1008,10 +1043,20 @@ export class Street {
     const moving = !this.ride && dt > 0 ? Math.min(1, Math.hypot(p.x-x0, p.z-z0) / (dt * 3)) : 0
     this.stride += (moving - this.stride) * (1 - Math.exp(-18 * dt))
     this.walk += moving * dt * 10
+    const foot = Math.floor(this.walk / Math.PI)
+    if (foot !== this.foot && moving > .3) w.bustle?.step(foot % 2 === 0, input.sprint, depthHere, this.tiers > 0)
+    this.foot = foot
     this.avatar.legs.forEach((leg, i) => (leg.rotation.x = Math.sin(this.walk) * this.stride * 0.47 * (i ? 1 : -1)))
     this.crowd.animate(this.ride, this.speed*dt, !!input.braking || gas*this.speed<0)
     const yaw = this.ride ? this.heading + w.yaw : w.yaw
     cam.rotation.set(w.pitch, yaw, 0, 'YXZ')
+    this.blast = Math.max(0, this.blast - dt)
+    if (!this.ride) this.rush = 0
+    if (this.rush > .002) {
+      // Boosting widens the view. Less so for those who turned the camera shake down.
+      cam.fov += 13 * this.rush * Math.min(1, session.shake * 1.6)
+      cam.updateProjectionMatrix()
+    }
     // Over the shoulder and then back, as far as the walls allow. It comes closer at
     // once and moves away again gently.
     const walls = around(p.x, p.z).views
@@ -1048,7 +1093,7 @@ export class Street {
       prompt = this.tiers
         ? 'W   Descend to the street'
         : this.ride
-          ? 'W   Drive    ·    S   Reverse    ·    A / D   Steer    ·    Space   Brake' + (this.deep ? '' : '    ·    F   Exit')
+          ? 'W   Drive    ·    S   Reverse    ·    A / D   Steer    ·    Shift   Boost    ·    Space   Brake    ·    H   Horn' + (this.deep ? '' : '    ·    F   Exit')
           : nearest >= 0
             ? 'F   Enter ' + roadNames[nearest + 1]
             : this.delivery.complete ? 'Mission complete · Free roam' : 'Follow the gold marker'
@@ -1062,7 +1107,7 @@ export class Street {
         ' CM WATER',
       this.refused > 0 ? (this.deep ? 'The water is too deep to get out here' : 'No room to get out here') :
       p.x > floodEdge - 6 && this.ride !== 3 ? 'Deep flood · Rescue boat required' :
-      prompt + (this.tiers || this.ride ? '' : '    ·    W / S   Forward / back    ·    A / D   Left / right') + '    ·    /   Controls',
+      prompt + (this.tiers || this.ride ? '' : '    ·    W / S   Forward / back    ·    A / D   Left / right    ·    Shift   Run') + '    ·    /   Controls',
     )
   }
 }

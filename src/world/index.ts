@@ -15,6 +15,7 @@ import { session } from '../profile'
 import { drops, weather } from '../weather'
 import { presets, Quality } from '../performance'
 import { makeRing, district } from './ring'
+import type { Bustle } from '../bustle'
 import type { Sound } from '../sound'
 export class World {
   airspace = new Airspace(this)
@@ -47,6 +48,8 @@ export class World {
   sceneryQuality = ''
   auto = true
   draw: ReturnType<typeof post>
+  /** Footsteps, traffic and people, if there is sound. */
+  bustle?: Bustle
   fog = new T.FogExp2(0x283557, 0.00218)
   constructor(
     public gl: T.WebGLRenderer,
@@ -72,7 +75,7 @@ export class World {
     this.draw = post(gl, this.scene, this.camera)
     if (import.meta.env.DEV && params.has('test')) Object.assign(window, { mn: this })
     this.hud.innerHTML =
-      '<div id="net"></div><div id="area"></div><div id="readouts"></div><div id="help"></div>'
+      '<div id="net"></div><div id="area"></div><div id="readouts"></div><div id="boost" hidden><b>Shift</b> Boost <i></i></div><div id="help"></div>'
   }
   enter(mode: string) {
     if (this.district) {
@@ -141,6 +144,7 @@ export class World {
       return
     }
     if (code === 'KeyF' && ['street', 'stairs'].includes(this.mode)) this.street.action()
+    if (code === 'KeyH' && this.mode !== 'city') this.street.honk()
     if (code === 'KeyC') this.auto = !this.auto
   }
   info(area: string, data: string, help: string) {
@@ -161,6 +165,19 @@ export class World {
       else help = 'Hold Up to climb · Tap Winch when in range'
     }
     text('help', help)
+    this.gauge()
+  }
+  private shown = ''
+  /** The boost that is left, as a bar on a computer and in the button on a phone. */
+  private gauge() {
+    const street = this.mode === 'street' || this.mode === 'stairs' ? this.street : undefined,
+      state = street?.ride ? Math.round(street.fuel * 50) * 2 + (street.boosting ? ' on' : '') : ''
+    if (state === this.shown) return
+    this.shown = state
+    const bar = document.getElementById('boost')!
+    bar.hidden = !state
+    bar.classList.toggle('on', state.endsWith('on'))
+    document.body.style.setProperty('--boost', state ? parseInt(state) + '%' : '0%')
   }
   frame(raw: number, interval: number) {
     const dt = Math.min(0.067, raw) * (this.mode === 'ash' && params.has('slow') ? 0.25 : 1),
@@ -230,7 +247,7 @@ export class World {
     }
     const view = this.mode === 'helicopter' ? this.heli.view :
       ['jet', 'plane'].includes(this.mode) ? this.flight!.view : 0
-    this.audio.weather(this.mode === 'ash', view === 1 || view === 4)
+    this.audio.weather(this.mode === 'ash', view === 1 || view === 4, this.mode === 'street' || this.mode === 'stairs')
     if (views.id) {
       views.apply(cam)
       this.street.avatar.root.visible = false

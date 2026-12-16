@@ -8,6 +8,7 @@ import { World } from './world'
 import { diagnostics } from './diagnostics'
 import { meter, performanceManager } from './performance'
 import { feedback } from './feedback'
+import { Bustle } from './bustle'
 import { soundtrack } from './music'
 import { trial } from './trial'
 import { Night } from './night'
@@ -128,7 +129,8 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
   session.endless = () => night.again()
   const nav = navigation(night, air)
   const fx = feedback(scene, audio, night)
-  const score = soundtrack(audio, night, air)
+  const score = soundtrack(audio, night, air),
+    bustle = new Bustle(audio)
   score.music.setVolume(session.music)
   session.setMusic = (value) => {
     score.music.setVolume(value)
@@ -222,6 +224,7 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
       if (!world) {
         window.step('Meghpur districts and lights', 4)
         world = new World(gl, audio, studio)
+        world.bustle = bustle
         window.step('')
       }
       const destination =
@@ -627,7 +630,10 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
       lastScreen = screen
       if (session.screen !== 'play') release()
       else input.tick(Math.min(raw, .08))
-      if (!director && screen === 'play') score.tick(raw, world)
+      if (!director && screen === 'play') {
+        score.tick(raw, world)
+        bustle.tick(raw, world)
+      }
       const interval = director ? 1 : perf.begin()
       const real = raw
       if (session.screen !== 'play' && studio.open) studio.close()

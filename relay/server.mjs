@@ -14,6 +14,7 @@ const types = {
   glb: 'model/gltf-binary',
   hdr: 'image/vnd.radiance',
   ktx2: 'image/ktx2',
+  mp3: 'audio/mpeg',
   exr: 'image/x-exr',
   png: 'image/png',
   wasm: 'application/wasm',

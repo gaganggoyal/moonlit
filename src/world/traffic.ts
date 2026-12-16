@@ -54,7 +54,7 @@ export class Traffic {
   static shown(x: number, z: number) {
     return x >= -660 && x <= 442 && Math.abs(z) <= 752 && (x >= -388 || Math.abs(z) >= 484)
   }
-  step(dt: number, t: number, x: number, z: number, obstacles: Obstacle[], honk?: (distance: number, side: number, tone: number) => void) {
+  step(dt: number, t: number, x: number, z: number, obstacles: Obstacle[], honk?: (distance: number, side: number, kind: number) => void) {
     if (dt <= 0) return
     const all = Array.from({ length: this.count }, (_, i) => this.at(i, t - dt, x, z))
     for (const { i, dir, lane, kind, z: at } of all) {
@@ -100,7 +100,7 @@ export class Traffic {
         if (t < this.quietUntil || this.stopped[i] < 3 + (i * 7 % 11) * .25) continue
         const dx = all[i].x - x, distance = Math.hypot(dx, at - z)
         if (distance > 29 || !Traffic.shown(all[i].x, at)) continue
-        honk?.(distance, dx, 310 + i % 5 * 29)
+        honk?.(distance, dx, kind)
         this.stopped[i] = -12
         this.quietUntil = t + 2.6
       }

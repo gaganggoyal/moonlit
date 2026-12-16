@@ -49,6 +49,46 @@ body[data-zone]:has(#stats[data-clean]) #world {
   font-size: clamp(10px, 0.9vw, 14px);
   letter-spacing: 0.02em;
 }
+#boost {
+  position: absolute;
+  left: 50%;
+  bottom: calc(4% + 58px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px;
+  border: 1px solid #d7f6ff24;
+  border-radius: 8px;
+  background: #031220bd;
+  font: 700 13px system-ui;
+  letter-spacing: 0.02em;
+}
+#boost[hidden] {
+  display: none;
+}
+#boost b {
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #ffd479;
+  color: #10202e;
+  text-shadow: none;
+}
+#boost i {
+  width: clamp(90px, 13vw, 190px);
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ffb13d, #ff7a2e) 0 / var(--boost, 100%) 100% no-repeat #ffffff24;
+}
+#boost.on {
+  border-color: #ffb13d;
+  box-shadow: 0 0 18px #ff8c2e88;
+}
+body[data-zone] #buttons [data-key='ShiftLeft'] {
+  background-image: linear-gradient(90deg, #ff9a2e88, #ff7a2e88);
+  background-repeat: no-repeat;
+  background-size: var(--boost, 0%) 100%;
+}
 #world.inside #help {
   bottom: 33%;
   background: #03122099;
@@ -70,6 +110,10 @@ body[data-zone]:has(#stats[data-clean]) #world {
     bottom: 1%;
     max-width: 98%;
     padding: 5px 7px;
+  }
+  /* The button shows it. */
+  #boost {
+    display: none;
   }
   body[data-zone] #buttons {
     bottom: 16%;

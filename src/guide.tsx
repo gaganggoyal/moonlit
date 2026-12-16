@@ -44,7 +44,9 @@ function guide(touch: boolean): Page {
             ['Stick ↑', 'Go forward'],
             ['Stick ↓', 'Reverse'],
             ['Stick ← →', 'Steer'],
+            ['Run / Boost', 'Go much faster'],
             ['Brake', 'Slow down'],
+            ['Horn', 'Honk'],
             ['Enter / Exit', 'Get out'],
             swipe,
           ]
@@ -53,7 +55,9 @@ function guide(touch: boolean): Page {
             ['S', 'Reverse'],
             ['A', 'Steer left'],
             ['D', 'Steer right'],
+            ['Shift', 'Boost'],
             ['Space', 'Brake'],
+            ['H', 'Horn'],
             ['F', 'Get out'], torch,
             look,
           ],
@@ -66,7 +70,7 @@ function guide(touch: boolean): Page {
           '. ' + (touch ? 'Push the stick up to drive.' : 'Then hold W to drive.')
         : 'Walk next to a parked car, auto or boat. Look for the prompt at the bottom of the screen.',
       keys: touch
-        ? [['Stick', 'Walk in any direction'], ['Enter / Exit', 'Get in or out'], swipe]
+        ? [['Stick', 'Walk in any direction'], ['Run / Boost', 'Run'], ['Enter / Exit', 'Get in or out'], swipe]
         : [...walk, ['F', 'Get in or out'], look, torch, ['Shift', 'Run']],
     }
   }

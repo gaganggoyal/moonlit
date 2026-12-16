@@ -20,7 +20,13 @@ The following street photos guided lighting and colour. No photos are included i
 
 ## Music and sound
 
-Original music, written for Monsoon Night in code and played by the game itself. The street theme uses Raag Megh, the raga of the rains. No recordings, samples or downloaded songs.
+Original music, written for Monsoon Night in code and played by the game itself. The street theme uses Raag Megh, the raga of the rains. No recordings, samples or downloaded songs. Engines, horns, rain and footsteps are also made in code. The traffic further away and the voices of the crowd are real recordings. They are cut into loops, filtered and made louder.
+
+| File | Asset | Source | Author | Licence | Link |
+|---|---|---|---|---|---|
+| assets/sound/street.mp3 | Urban Street on a Rainy Afternoon | Wikimedia Commons | Extemporalist | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Urban_Street_on_a_Rainy_Afternoon.flac |
+| assets/sound/crowd.mp3 | large crowd, medium distance, stereo | Wikimedia Commons | eguobyte | CC0 1.0 | https://commons.wikimedia.org/wiki/File:360703_eguobyte_large-crowd-medium-distance-stereo.wav |
+| assets/sound/voices.mp3 | another crowd | Wikimedia Commons | unfa | CC0 1.0 | https://commons.wikimedia.org/wiki/File:211146_unfa_another-crowd.flac |
 
 ## Fallback skies
 
