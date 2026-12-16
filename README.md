@@ -104,7 +104,13 @@ Add four to eight camera keys and preview an eight-second curved path. Save path
 
 The included server hosts the game and a WebSocket relay on the same port. The default address only accepts connections from this computer. Open two Chrome windows, select Helicopter, Jet, Plane or Ash Run and pause. Create a room in one window. Enter the same code in the other and press Join. Resume in each. The upper display shows the room, connected pilots and round-trip time. Move away from the starting pad to separate the aircraft. Each pilot flies independently. Pausing stops your movement. New arrivals see the last aircraft positions, including a PAUSED label for pilots in menus. Leaving a room or returning to the roof disconnects you.
 
-To host on a trusted private network, set HOST to the local network address of the computer running the game before starting Node. Guests use that address on port 4173. The room code groups up to eight pilots. The relay sends display names, aircraft types and positions while flying. It keeps rooms only in memory. The game does not include voice chat, public matchmaking or network traversal. Other networks require a route to a self-hosted instance. No external host is configured.
+To host on a trusted private network, set HOST to the local network address of the computer running the game before starting Node. Guests use that address on port 4173. The room code groups up to eight pilots. The relay sends display names, aircraft types and positions while flying. It keeps rooms only in memory. The game does not include voice chat, public matchmaking or network traversal. Other networks require a route to a self-hosted instance.
+
+## Online
+
+The game is at [monsoon.quickcric.online](https://monsoon.quickcric.online). The files in `deploy` describe its web server. To put a new version online, run `sh deploy/publish.sh user@server`. It builds the current source, compresses it and replaces the files on the server. Nothing needs a restart.
+
+Fly with friends is off online, so the game shows "Relay offline · flying solo". To turn it on, copy `relay` next to `docker-compose.yml` on the server, start it with `docker compose --profile friends up -d`, and add `reverse_proxy /sky monsoon-sky:4173` to the site in the edge Caddy. The relay accepts 400 pilots in all and 24 from one address.
 
 ## Playtesting
 
