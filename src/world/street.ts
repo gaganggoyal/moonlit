@@ -844,7 +844,10 @@ export class Street {
     if (this.tiers) {
       if (this.tiers > 3.6) add(0, { x: 21, z: 6 }, 0, 0, 1.6)
     } else add(this.ride, this.p, this.heading, this.along, this.ride ? 6.6 : 5.2)
-    this.traffic.step(dt, this.world.t, this.p.x, this.p.z, obstacles)
+    this.traffic.step(dt, this.world.t, this.p.x, this.p.z, obstacles, (distance, side, tone) => {
+      const level = .075 * (1 - distance / 30), pan = clamp(side / 13, -.8, .8)
+      for (const hz of [tone, tone * 1.23]) this.world.audio.play(hz, hz * .98, .42, level, false, 0, .04, pan)
+    })
   }
   impact(speed: number, angle: number, side: number) {
     const w = this.world

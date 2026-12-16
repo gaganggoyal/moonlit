@@ -23,9 +23,13 @@ export type Obstacle = { points: [number, number][]; r: number; speed: number; r
  * each other or for something in their lane, and then catch up.
  */
 export class Traffic {
+  private stopped = new Float64Array(60)
+  private quietUntil = 0
   late = new Float64Array(60)
   pace = new Float64Array(60).fill(cruise)
   reset() {
+    this.stopped.fill(0)
+    this.quietUntil = 0
     this.late.fill(0)
     this.pace.fill(cruise)
     this.fixed = 0
@@ -50,7 +54,7 @@ export class Traffic {
   static shown(x: number, z: number) {
     return x >= -660 && x <= 442 && Math.abs(z) <= 752 && (x >= -388 || Math.abs(z) >= 484)
   }
-  step(dt: number, t: number, x: number, z: number, obstacles: Obstacle[]) {
+  step(dt: number, t: number, x: number, z: number, obstacles: Obstacle[], honk?: (distance: number, side: number, tone: number) => void) {
     if (dt <= 0) return
     const all = Array.from({ length: this.count }, (_, i) => this.at(i, t - dt, x, z))
     for (const { i, dir, lane, kind, z: at } of all) {
@@ -90,6 +94,16 @@ export class Traffic {
         next = goal < now ? Math.max(goal, now - 14 * dt) : Math.min(goal, now + 2.2 * dt)
       this.pace[i] = Math.min(next, free / dt)
       this.late[i] += (cruise - this.pace[i]) * dt
+      if (this.pace[i] > .25) this.stopped[i] = 0
+      else {
+        this.stopped[i] += dt
+        if (t < this.quietUntil || this.stopped[i] < 3 + (i * 7 % 11) * .25) continue
+        const dx = all[i].x - x, distance = Math.hypot(dx, at - z)
+        if (distance > 29 || !Traffic.shown(all[i].x, at)) continue
+        honk?.(distance, dx, 310 + i % 5 * 29)
+        this.stopped[i] = -12
+        this.quietUntil = t + 2.6
+      }
     }
   }
 }
