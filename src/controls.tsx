@@ -244,6 +244,16 @@ function CreditList({ back }: { back: () => void }) {
 export function Pause() {
   const [silent, setSilent] = useState(session.muted)
   const [reading, setReading] = useState(false)
+  React.useEffect(() => {
+    if (!reading) return
+    const close = (e: KeyboardEvent) => {
+      if (e.code !== 'Escape') return
+      e.stopImmediatePropagation()
+      setReading(false)
+    }
+    window.addEventListener('keydown', close, true)
+    return () => window.removeEventListener('keydown', close, true)
+  }, [reading])
   if (reading) return <CreditList back={() => setReading(false)} />
   return (
     <div className="center panel pause">
