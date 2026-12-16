@@ -547,6 +547,7 @@ export class Street {
   speed = 0
   heading = 0
   ride = 0
+  stride = 0
   walk = 0
   traffic = new Traffic()
   // Metres per second along the road, so that the drivers behind can follow.
@@ -846,7 +847,7 @@ export class Street {
       turn = clamp(-(this.ride ? input.turn : input.manualTurn), -1, 1)
     const depthHere = depth(p.x, p.z),
       sea = w.sea,
-      z0 = p.z
+      x0 = p.x, z0 = p.z
     const { mode, take } = w.studio
     this.traffic.fixed = mode === 'idle' ? 0 : (take.cars ??= this.traffic.count)
     if (!views.still) this.drive(dt)
@@ -921,8 +922,10 @@ export class Street {
     this.avatar.root.position.copy(p)
     this.avatar.root.rotation.y = this.heading
     this.avatar.torso.rotation.x = -.154 - .13*Math.abs(gas) + .015*Math.sin(t*3.2)
-    this.walk += Math.abs(gas) + Math.abs(turn) ? dt * 10 : 0
-    this.avatar.legs.forEach((leg, i) => (leg.rotation.x = Math.sin(this.walk) * 0.47 * (i ? 1 : -1)))
+    const moving = !this.ride && dt > 0 ? Math.min(1, Math.hypot(p.x-x0, p.z-z0) / (dt * 3)) : 0
+    this.stride += (moving - this.stride) * (1 - Math.exp(-18 * dt))
+    this.walk += moving * dt * 10
+    this.avatar.legs.forEach((leg, i) => (leg.rotation.x = Math.sin(this.walk) * this.stride * 0.47 * (i ? 1 : -1)))
     this.crowd.animate(this.ride, this.speed*dt, !!input.braking || gas*this.speed<0)
     const yaw = this.ride ? this.heading + w.yaw : w.yaw
     cam.rotation.set(w.pitch, yaw, 0, 'YXZ')
