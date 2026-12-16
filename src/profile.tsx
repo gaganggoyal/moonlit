@@ -114,8 +114,8 @@ export const session = {
   returnTo: 'play' as Screen,
   cargo: () => {},
   result: { title: '', seconds: 0, best: 0, won: false },
-  finish(title: string, seconds: number, won: boolean, category = this.zone) {
-    const key = 'time.' + category
+  finish(title: string, seconds: number, won: boolean, category?: string) {
+    const key = "time." + (category ?? this.zone)
     let best = Number(read(key))
     if (won && (!best || seconds < best)) {
       best = seconds
