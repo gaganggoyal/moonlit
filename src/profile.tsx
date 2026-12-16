@@ -173,6 +173,11 @@ const fields = [
   ],
 ] as const
 export function Editor() {
+  const [original] = useState(session.profile)
+  const cancel = () => {
+    session.profile = original
+    session.show('pause')
+  }
   const [draft, setDraft] = useState(session.profile),
     [error, setError] = useState('')
   const change = (v: Partial<Profile>) => {
@@ -320,6 +325,7 @@ export function Editor() {
         </div>
       </div>
       {error && <div role="alert">{error}</div>}
+      {!session.needsSetup && <button type="button" id="cancel-player" onClick={cancel}>Cancel</button>}
       <button disabled={!!error} className="primary">
         {session.needsSetup ? (document.body.dataset.destination === 'street' ? 'Start street mission' : 'Start night') : 'Save & resume'}
       </button>

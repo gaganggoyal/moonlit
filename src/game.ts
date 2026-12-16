@@ -337,6 +337,10 @@ export function start(gl: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCam
   window.addEventListener(
     'keydown',
     (e) => {
+      if (session.screen === 'player' && e.code === 'Escape') {
+        document.getElementById('cancel-player')?.click()
+        return
+      }
       if (
         (e.target instanceof HTMLInputElement && e.target.type === 'text') ||
         e.repeat ||
