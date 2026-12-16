@@ -195,7 +195,7 @@ export class World {
       this.fog.density = 0.0135
     } else {
       this.fog.density = 0.00218
-      if (input.moving || input.steering) this.auto = false
+      if (input.forward || input.turn || input.lift || k('KeyQ')) this.auto = false
       if (this.auto) {
         const a = (t * TAU) / 24
         p.set(340 * Math.sin(a), 300, 340 * Math.cos(a))
