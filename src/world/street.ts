@@ -553,6 +553,8 @@ export class Street {
   // Metres per second along the road, so that the drivers behind can follow.
   along = 0
   scraping = false
+  jolt = 0
+  impactAt = 0
   // How much of its usual distance the camera has: to the side, and behind.
   room = { side: 1, back: 1 }
   avatar
@@ -664,6 +666,7 @@ export class Street {
     })
     this.ride = 0
     this.speed = this.heading = this.along = 0
+    this.impactAt = this.jolt = this.stride = this.walk = 0
     this.scraping = false
     this.room.side = this.room.back = 1
     this.p.set(24, 0, 6.8)
@@ -793,6 +796,18 @@ export class Street {
     } else add(this.ride, this.p, this.heading, this.along, this.ride ? 6.6 : 5.2)
     this.traffic.step(dt, this.world.t, this.p.x, this.p.z, obstacles)
   }
+  impact(speed: number, angle: number, side: number) {
+    const w = this.world
+    if (speed < 1.2 || w.t < this.impactAt) return
+    this.impactAt = w.t + (angle > .75 ? .32 : .52)
+    const level = Math.min(1, speed / 14), pan = clamp(side, -.9, .9)
+    if (angle > .75) {
+      w.audio.play(138, 37, .31, .42 * level, false, 0, .006, pan)
+      w.audio.play(780, 80, .24, .72 * level, true, 0, .005, pan)
+    } else w.audio.play(2700, 560, .54, .31 * level, true, 0, .05, pan)
+    w.audio.play(3800, 350, .65, level * (.17 + depth(this.p.x, this.p.z) * .44), true, .055, .07, pan)
+    this.jolt = level * angle * .045 * (pan < 0 ? -1 : 1)
+  }
   /** Turn and roll the ridden vehicle, and answer which way it points. */
   steer(turn: number, dt: number, edge: number) {
     const p = this.p,
@@ -815,18 +830,21 @@ export class Street {
       // Wedged in, or at the end of the map.
       p.copy(from)
       this.heading = before
+      this.impact(Math.abs(this.speed), 1, 0)
       this.speed *= -0.28
       return forward(this.heading)
     }
-    let square = 0,
+    let square = 0, side = 0,
       pace = 0
     for (const hit of hits) {
       const c = -(dir.x * hit.x + dir.z * hit.z) * sign
       if (c <= square) continue
+      side = hit.x * dir.z - hit.z * dir.x
       square = c
       pace = Math.max(0, (hit.with.speed ?? 0) * dir.z * sign)
     }
     const v = Math.abs(this.speed)
+    if (square > .05) this.impact(v - pace, square, side)
     if (square > 0.75) {
       // Straight into it: bounce back, less so if it was driving the same way.
       if (v > pace) this.speed = sign * (pace - 0.28 * (v - pace))
@@ -842,7 +860,6 @@ export class Street {
     const w = this.world,
       p = this.p,
       t = w.t,
-      k = (s: string) => Number(w.keys.has(s)),
       cam = w.camera
     if (!this.ride && !this.tiers) w.yaw -= input.steering * dt * 1.8
     const gas = clamp(this.ride ? input.throttle : input.forward, -1, 1),
@@ -956,6 +973,11 @@ export class Street {
       this.avatar.root.visible = true
       cam.position.copy(p).add(new V(4.7, 2.8, 3.5))
       cam.lookAt(p.x, p.y + 0.83, p.z)
+    }
+    this.jolt *= Math.exp(-dt * 10)
+    if (this.ride && Math.abs(this.jolt) > .0001) {
+      cam.rotateZ(session.shake * this.jolt * Math.cos(t * 72))
+      cam.rotateX(session.shake * this.jolt * Math.sin(t * 55))
     }
     if (!this.tiers && !w.studio.open) this.delivery.update(p, this.ride, w.audio, dt)
     const nearest = this.closest(),
