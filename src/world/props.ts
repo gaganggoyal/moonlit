@@ -272,15 +272,15 @@ export function details(scene: T.Scene, shops: Stall[]) {
           : id === 'bench' || id === 'road_barrier'
           ? 2.15
           : id === 'covered_car'
-          ? 5.2
+          ? 2.7
           : h * 1.5
         shade(
           x,
           y > 0.26 ? 0.297 : y + 0.012,
           z,
           width,
-          id === 'covered_car' ? 2.7 : Math.min(1.42, width),
-          id === 'covered_car' ? 0 : a,
+          id === 'covered_car' ? 5.2 : Math.min(1.42, width),
+          id === 'covered_car' ? .06 : a,
         )
       }
     }
