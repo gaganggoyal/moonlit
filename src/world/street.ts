@@ -672,7 +672,15 @@ export class Street {
     this.world.yaw = 0
   }
   closest() {
-    return this.vehicles.findIndex((v) => v.root.position.distanceTo(this.p) < 5.1)
+    let nearest = -1, range = 5.1 ** 2
+    this.vehicles.forEach((v, i) => {
+      const d = v.root.position.distanceToSquared(this.p)
+      if (d < range) {
+        nearest = i
+        range = d
+      }
+    })
+    return nearest
   }
   action() {
     if (this.tiers) return

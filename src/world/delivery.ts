@@ -80,7 +80,7 @@ export class Delivery {
   update(p: T.Vector3, ride: number, audio: Sound) {
     const stop = stops[this.stage]
     if (!stop) return
-    if (this.stage === 0 ? ride !== 0 : Math.hypot(stop.x - p.x, stop.z - p.z) <= pickupRadius) {
+    if (this.stage === 0 ? ride === 1 : Math.hypot(stop.x - p.x, stop.z - p.z) <= pickupRadius) {
       this.stage++
       audio.play(470, this.stage === 3 ? 1280 : 870, .48, .24)
       const next = stops[this.stage]
